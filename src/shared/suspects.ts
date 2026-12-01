@@ -121,14 +121,16 @@ export function sectionCause(run: Run, stats: RunStats, section: SectionStats): 
       const name = t.fn || fileName(t.src) || (t.inv && !callerLabel(t.inv) ? t.inv : undefined) || (script ? "An unnamed script" : "Style and layout");
       const kind: SuspectKind = script ? "script" : "layout";
       const key = `${kind} ${name} ${t.src ?? ""}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
       const g = groups.get(key) ?? {
         kind, name, url: t.src, file: t.fn ? fileName(t.src) : undefined, caller: callerLabel(t.inv),
         frames: 0, freezes: 0, ms: 0, forcedMs: 0, fix: "",
       };
-      g.frames++;
-      if (d >= FREEZE) g.freezes++;
+      // A frame counts once per suspect; every task's time counts.
+      if (!seen.has(key)) {
+        seen.add(key);
+        g.frames++;
+        if (d >= FREEZE) g.freezes++;
+      }
       const overlap = Math.min(end, t.t + t.d) - Math.max(start, t.t);
       g.ms += Math.max(0, overlap);
       g.forcedMs += t.f ?? 0;

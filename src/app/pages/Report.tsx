@@ -70,8 +70,10 @@ const MEMORY_FIX = "Remove listeners, timers and observers when elements leave t
  *  load measures, then ones that need work, then memory that kept growing. */
 function fixes(run: Run, stats: RunStats, metrics: Metric[], mem: MemoryReport | null): Fix[] {
   const out: Fix[] = [];
-  for (const s of stats.judged) {
-    if (s.rating === "smooth") continue;
+  // Rated sections that weren't smooth, and brief ones that froze.
+  for (const s of stats.sections) {
+    const judged = s.time >= MIN_SECTION_TIME;
+    if (judged ? s.rating === "smooth" : !s.freezes) continue;
     out.push({ kind: "section", key: `s${s.index}`, s, cause: sectionCause(run, stats, s), weight: 1000 + s.freezes * 5 + s.dropped });
   }
   for (const m of metrics) {
@@ -162,7 +164,9 @@ function ReportBody({ run, stats }: { run: Run; stats: RunStats }) {
         ) : (
           <div className="all-clear enter">
             <StatusIcon level="good" />
-            <p>Nothing to fix: every section held {run.hz} Hz{graded.length ? " and page load is good" : ""}.</p>
+            <p>{stats.rating === "smooth" && !stats.freezes && stats.judged.length
+              ? `Nothing to fix: every section held ${run.hz} Hz${graded.length ? " and page load is good" : ""}.`
+              : `No section was on screen long enough to rate, so there's too little to judge. ${stats.sentence}`}</p>
           </div>
         )}
       </section>

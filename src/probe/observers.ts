@@ -7,7 +7,7 @@ export interface RawTask {
   src?: string;
   fn?: string;
   inv?: string;
-  /** Style and layout the scripts forced, ms. */
+  /** Style and layout the named script (fn, src) forced, ms. */
   f?: number;
   /** Style and layout at the end of the frame, ms. */
   l?: number;
@@ -116,7 +116,7 @@ export class Observers {
       src,
       fn: top?.sourceFunctionName || undefined,
       inv: top?.invoker || undefined,
-      f: Math.round((e.scripts ?? []).reduce((a, s) => a + (s.forcedStyleAndLayoutDuration ?? 0), 0)) || undefined,
+      f: Math.round(top?.forcedStyleAndLayoutDuration ?? 0) || undefined,
       l: e.styleAndLayoutStart ? Math.round(e.startTime + e.duration - e.styleAndLayoutStart) || undefined : undefined,
     });
   }

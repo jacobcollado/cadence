@@ -246,7 +246,7 @@ function flash(el: Element | null) {
 }
 const STEPS = ["Install the probe", "Open your page on a phone", "Record a scroll"] as const;
 
-function Guide({ base, setBase, link, onImport, error, sheet }: { base: string; setBase: (v: string) => void; link: string; onImport: () => void; error: string; sheet?: boolean }) {
+function Guide({ base, setBase, link, onImport, error, sheet }: { base: string; setBase: (v: string) => void; link: string; onImport?: () => void; error: string; sheet?: boolean }) {
   const [done, setDone] = useState<Done>(readDone);
   const [step, setStep] = useState(() => firstOpen(readDone()));
   const mark = (k: keyof Done) => {
@@ -314,7 +314,7 @@ function Guide({ base, setBase, link, onImport, error, sheet }: { base: string; 
               </span>
               <span>Your first run lands here</span>
             </div>
-            <button className="guide-import" onClick={onImport}>Have a run file? Import it</button>
+            {onImport && <button className="guide-import" onClick={onImport}>Have a run file? Import it</button>}
             {error && <p className="note console-error">{error}</p>}
           </>
         )}
@@ -369,9 +369,12 @@ function RunStrip({ data }: { data: string }) {
       const total = d.reduce((a, b) => a + b, 0) || 1;
       const out = new Array(BUCKETS).fill(0);
       let t = 0;
+      // A frame marks every stretch it spans, so a long freeze shows at its full length.
       for (const x of d) {
-        const b = Math.min(BUCKETS - 1, Math.floor((t / total) * BUCKETS));
-        out[b] = Math.max(out[b], tier(x, interval));
+        const first = Math.min(BUCKETS - 1, Math.floor((t / total) * BUCKETS));
+        const last = Math.min(BUCKETS - 1, Math.max(first, Math.ceil(((t + x) / total) * BUCKETS) - 1));
+        const level = tier(x, interval);
+        for (let b = first; b <= last; b++) out[b] = Math.max(out[b], level);
         t += x;
       }
       if (live) setTiers(out);
@@ -434,7 +437,9 @@ export const OPEN_SHEET = "cadence:setup-sheet";
 export function SetupSheet() {
   const [shown, setShown] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [base, setBase] = useState("");
+  const [base, setBase] = useState(() => {
+    try { return localStorage.getItem(TARGET) ?? ""; } catch { return ""; }
+  });
   const sheet = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; t: number } | null>(null);
 
@@ -496,7 +501,7 @@ export function SetupSheet() {
         </div>
         <button className="icon-btn sheet-close" aria-label="Close" onClick={close}><Icon name="close" /></button>
         <div className="sheet-body">
-          <Guide sheet base={base} setBase={setBase} link={withPerf(base)} onImport={() => {}} error="" />
+          <Guide sheet base={base} setBase={setBase} link={withPerf(base)} error="" />
         </div>
       </div>
     </div>,
@@ -515,7 +520,7 @@ export function SetupGuide() {
   }, [base]);
   return (
     <div className="console doc-guide" data-mode="guide">
-      <Guide sheet base={base} setBase={setBase} link={withPerf(base)} onImport={() => {}} error="" />
+      <Guide sheet base={base} setBase={setBase} link={withPerf(base)} error="" />
     </div>
   );
 }

@@ -2454,9 +2454,9 @@ svg { display: block; flex: none; }
 /* Intro once per session (Home.tsx): when it already played, the frames are
    simply there (no recording animation) and, for the first frames only, no
    transition runs, so the page opens finished rather than sliding into it. */
-html[data-still] .rails .tl-frame, html[data-still] .hero-measure-tag, html[data-still] .hero-measure-line {
-  animation: none !important; clip-path: none !important;
-}
+html[data-still] .rails .tl-frame, html[data-still] .hero-measure-tag, html[data-still] .hero-measure-line { animation: none !important; }
+/* Lighthouse's lens hides the scroll frames with a clip, so it keeps its clip. */
+html[data-still] .rails .tl-frame:not(.lens[data-lens="lighthouse"] .tl-frame), html[data-still] .hero-measure-tag, html[data-still] .hero-measure-line { clip-path: none !important; }
 html[data-settling] .rails *, html[data-settling] .rails *::before, html[data-settling] .rails *::after { transition: none !important; }
 
 /* Neutral, not solid: buttons and labels that were a solid fill (black in
@@ -2625,7 +2625,7 @@ html[data-settling] .rails *, html[data-settling] .rails *::before, html[data-se
 .btn-primary, :root:not([data-theme="dark"]) .btn-primary {
   background: #1f1f1f; color: #ffffff; box-shadow: none; text-shadow: none; font-weight: 500;
 }
-.btn-primary:hover { background: #333333; }
+.btn-primary:hover, :root:not([data-theme="dark"]) .btn-primary:hover { background: #333333; }
 :root[data-theme="dark"] .btn-primary { background: #e8e8e8; color: #111111; }
 :root[data-theme="dark"] .btn-primary:hover { background: #d4d4d4; }
 
@@ -2979,7 +2979,8 @@ html[data-still] .stall-glow { animation: none !important; }
   /* Phones: the step titles shorten to their numbers, except the current. */
   .guide { padding: 16px; }
   .guide-steps { grid-template-columns: auto auto 1fr; }
-  .guide-steps button:not([aria-selected="true"]) .guide-title { display: none; }
+  /* Hidden from sight, still named for screen readers. */
+  .guide-steps button:not([aria-selected="true"]) .guide-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .guide-steps button:not([aria-selected="true"]) { padding: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .guide-body { animation: none; } }
@@ -3220,7 +3221,7 @@ html[data-still] .stall-glow { animation: none !important; }
   opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .doc-anchor .copy-swap { margin: 0; }
-.doc-h2-row:hover .doc-anchor, .doc-anchor:focus-visible, .doc-anchor[data-done] { opacity: 1; }
+.doc-h2-row:hover .doc-anchor, .dx-h2-row:hover .doc-anchor, .doc-anchor:focus-visible, .doc-anchor[data-done] { opacity: 1; }
 .doc-anchor:hover { color: var(--ink); }
 @media (hover: none) { .doc-anchor { opacity: 0.6; } }
 
