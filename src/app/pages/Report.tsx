@@ -226,7 +226,7 @@ function FixItem({ fix: f, rank, run, open, onToggle, onShow }: {
               {f.cause.suspects.length > 0 && (
                 <ul className="suspects">
                   {f.cause.suspects.slice(0, 3).map((x) => (
-                    <li key={`${x.kind} ${x.name} ${x.url ?? ""}`} className="suspect">
+                    <li key={`${x.kind} ${x.name} ${x.url ?? ""} ${x.caller ?? ""}`} className="suspect">
                       <span className="suspect-icon"><Icon name={SUSPECT_ICON[x.kind]} size={14} /></span>
                       <div className="suspect-main">
                         <div className="suspect-head">

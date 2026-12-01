@@ -120,7 +120,8 @@ export function sectionCause(run: Run, stats: RunStats, section: SectionStats): 
       const script = hasScript(t);
       const name = t.fn || fileName(t.src) || (t.inv && !callerLabel(t.inv) ? t.inv : undefined) || (script ? "An unnamed script" : "Style and layout");
       const kind: SuspectKind = script ? "script" : "layout";
-      const key = `${kind} ${name} ${t.src ?? ""}`;
+      // The same function from a different caller gets its own line and fix.
+      const key = `${kind} ${name} ${t.src ?? ""} ${callerLabel(t.inv) ?? ""}`;
       const g = groups.get(key) ?? {
         kind, name, url: t.src, file: t.fn ? fileName(t.src) : undefined, caller: callerLabel(t.inv),
         frames: 0, freezes: 0, ms: 0, forcedMs: 0, fix: "",
@@ -133,7 +134,8 @@ export function sectionCause(run: Run, stats: RunStats, section: SectionStats): 
       }
       const overlap = Math.min(end, t.t + t.d) - Math.max(start, t.t);
       g.ms += Math.max(0, overlap);
-      g.forcedMs += t.f ?? 0;
+      // A task spanning several frames shares its forced layout between them.
+      g.forcedMs += t.d ? ((t.f ?? 0) * Math.max(0, overlap)) / t.d : 0;
       groups.set(key, g);
     }
   }
