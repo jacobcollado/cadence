@@ -1,7 +1,7 @@
 @font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Variable.woff2") format("woff2");
-  font-weight: 300 900;
+  font-family: "Inter";
+  src: url("/fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -32,11 +32,30 @@
   --art-2: #dbdad5;
   --art-3: #c2c1bb;
   --art-line: #b3b2ac;
-  --art-pop: #7c5ce6;
+  --art-pop: var(--signal);
+  /* The signal: phosphor green, the brand's one color. The page's signal
+     line and every frame drawn on time. */
+  --signal: #12a150;
+  /* Depth, per theme: a well (a track a picture sits in) and the lit faces
+     that stand in it. Light keeps shadows soft and close; dark goes deeper
+     and lights the lip, so edges never fade into the page. */
+  --well-end: color-mix(in oklab, var(--recess), #000 2%);
+  --well-lip: rgba(0, 0, 0, 0.1);
+  --well-catch: rgba(255, 255, 255, 0.9);
+  --well-ring: var(--ring);
+  --face-hi: rgba(255, 255, 255, 0.3);
+  --face-lo: rgba(0, 0, 0, 0.12);
+  --face-edge: rgba(255, 255, 255, 0.55);
+  --face-base: rgba(0, 0, 0, 0.14);
+  --face-drop: rgba(0, 0, 0, 0.16);
+  /* The signal's groove: floor, shaded upper wall, lit lower lip. */
+  --groove: rgba(0, 0, 0, 0.22);
+  --groove-rim: rgba(0, 0, 0, 0.05);
+  --groove-catch: #ffffff;
+  /* Opaque, so a port's floor blends cleanly (a gradient from a clear color goes gray). */
+  --port-top: color-mix(in oklab, var(--recess), #000 7%);
   /* Solid fills: the primary button and the selected tile. Black in light mode, light in dark. */
   --solid: #1a1a1a;
-  --solid-face: linear-gradient(180deg, #3b3b3b 0%, #1d1d1d 52%, #141414 100%);
-  --solid-edge: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(0,0,0,.6);
   --on-solid: #ffffff;
   --on-solid-2: rgba(255,255,255,.72);
   --on-solid-3: rgba(255,255,255,.6);
@@ -50,6 +69,7 @@
   --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 360ms;
+  --dur-draw: 900ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -84,8 +104,6 @@
   --art-3: #4a4a47;
   --art-line: #5d5c58;
   --solid: #ecebe7;
-  --solid-face: linear-gradient(180deg, #ffffff 0%, #ecebe7 52%, #dddcd7 100%);
-  --solid-edge: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(0,0,0,.3);
   --on-solid: #141413;
   --on-solid-2: rgba(20,20,19,.72);
   --on-solid-3: rgba(20,20,19,.6);
@@ -94,6 +112,20 @@
   --raised: #20201e;
   --add-bg: rgba(12,163,12,.12);
   --tile-hover: rgba(255,255,255,.03);
+  --signal: #35c77a;
+  --well-end: color-mix(in oklab, var(--recess), #fff 3%);
+  --well-lip: rgba(0, 0, 0, 0.6);
+  --well-catch: rgba(255, 255, 255, 0.07);
+  --well-ring: var(--ring-firm);
+  --face-hi: rgba(255, 255, 255, 0.26);
+  --face-lo: rgba(0, 0, 0, 0.24);
+  --face-edge: rgba(255, 255, 255, 0.5);
+  --face-base: rgba(0, 0, 0, 0.3);
+  --face-drop: var(--shadow);
+  --groove: #000000;
+  --groove-rim: rgba(255, 255, 255, 0.07);
+  --groove-catch: rgba(255, 255, 255, 0.2);
+  --port-top: color-mix(in oklab, var(--recess), #000 45%);
   --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23141413' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
@@ -104,8 +136,10 @@ body {
   transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
   background: var(--paper);
   color: var(--ink);
-  font: 400 14px/1.5 "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  letter-spacing: -0.0375em;
+  font: 400 14px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.006em;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
@@ -136,10 +170,10 @@ svg { display: block; flex: none; }
 .topbar .spacer { flex: 1; }
 
 /* Type */
-.title { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.0475em; }
-.subtitle { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.0425em; }
+.title { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.021em; }
+.subtitle { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.019em; }
 .lede { font-size: 15px; line-height: 24px; color: var(--ink-2); }
-.h2 { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.0375em; }
+.h2 { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.012em; }
 .meta { font-size: 13px; line-height: 20px; color: var(--ink-3); }
 
 /* Buttons and controls. Heights are fixed; padding never sets them. */
@@ -152,16 +186,13 @@ svg { display: block; flex: none; }
 .btn-lg { height: 44px; padding: 0 18px; font-size: 15px; }
 .btn-icon-l { padding-left: 11px; }
 .btn-lg.btn-icon-l { padding-left: 14px; }
-.btn-primary {
-  color: var(--on-solid);
-  background: var(--solid-face);
-  box-shadow: var(--solid-edge), 0 1px 2px var(--shadow), 0 4px 10px -3px var(--shadow);
-}
-.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--solid-edge), 0 2px 3px var(--shadow), 0 8px 16px -4px var(--shadow); }
-.btn-primary:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.7), 0 0 1px rgba(0,0,0,.2); }
-.btn-secondary { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring-firm), 0 1px 1px rgba(0,0,0,.04); }
+/* Buttons are flat: a solid fill or a hairline ring, no lit face, edge or
+   shadow. A press scales down a touch instead. */
+.btn-primary { color: var(--on-solid); background: var(--ink); }
+.btn-primary:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }
+.btn-secondary { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring-firm); }
 .btn-secondary:hover { background: var(--hover); }
-.btn-secondary:active { transform: translateY(1px); }
+.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
 .tag-btn {
   height: 28px; padding: 0 10px 0 7px; border-radius: 6px;
   display: inline-flex; align-items: center; gap: 4px;
@@ -424,7 +455,7 @@ svg { display: block; flex: none; }
 .compare-run-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .compare-device { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .compare-run .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.compare-fps { display: flex; align-items: baseline; gap: 4px; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+.compare-fps { display: flex; align-items: baseline; gap: 4px; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
 .compare-fps > span:last-child { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
 /* The chart: a row per section, its runs' bars stacked, on gridlines at
    each tick. The whole run leads, set apart. */
@@ -566,10 +597,10 @@ svg { display: block; flex: none; }
 /* In dark mode the selected tile is cut from the page's own background, so it
    reads as the page showing through the tray, held by a firmer ring. */
 :root[data-theme="dark"] .tile[aria-selected="true"] { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring-firm), 0 6px 16px -8px var(--shadow); }
-.tile-value { display: flex; align-items: baseline; gap: 4px; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.03em; }
+.tile-value { display: flex; align-items: baseline; gap: 4px; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 @media (min-width: 720px) { .tile-value { font-size: 32px; line-height: 36px; } }
-.tile-unit { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink-3); }
-.tile-none { font-size: 15px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink-3); }
+.tile-unit { font-size: 14px; font-weight: 500; letter-spacing: -0.005em; color: var(--ink-3); }
+.tile-none { font-size: 15px; line-height: 32px; font-weight: 500; letter-spacing: -0.005em; color: var(--ink-3); }
 .tile-detail { font-size: 13px; line-height: 18px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 @media (max-width: 480px) { .tile-detail { display: none; } .tile { gap: 6px; } }
 
@@ -630,7 +661,7 @@ svg { display: block; flex: none; }
   position: fixed; z-index: 100; width: 280px; padding: 12px 14px; border-radius: 6px;
   background: var(--paper); color: var(--ink-2);
   box-shadow: inset 0 0 0 1px var(--ring-firm), 0 16px 32px -8px var(--shadow), 0 2px 6px rgba(0,0,0,.08);
-  font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: -0.01em; text-align: left; white-space: normal;
+  font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: -0.005em; text-align: left; white-space: normal;
   animation: tip var(--dur-fast) var(--ease-out) both;
 }
 /* Above its trigger it hangs from its bottom edge. It opens out of the
@@ -797,7 +828,7 @@ svg { display: block; flex: none; }
 .footer { margin-top: auto; }
 
 /* The wordmark: lowercase, a touch heavier and tighter than the text around it. */
-.brand-word { font-size: 17px; font-weight: 650; letter-spacing: -0.035em; line-height: 1; }
+.brand-word { font-size: 17px; font-weight: 650; letter-spacing: -0.025em; line-height: 1; }
 
 /* The mark's dot travels once around its orbit when the logo is hovered. */
 .mark-orbit { transform-origin: 8px 8px; transform-box: view-box; }
@@ -833,11 +864,18 @@ svg { display: block; flex: none; }
 .start-top .start-copy { align-items: center; }
 .start-top .start-actions { justify-content: center; }
 /* The lede sits inside the heading's width, in two even lines, so the
-   heading stays the widest thing and the eye reads down a narrowing stack. */
-.start-top .title { text-wrap: balance; }
+   heading stays the widest thing and the eye reads down a narrowing stack.
+   The heading wraps "pretty", not balanced: balancing halves its lines and
+   leaves them narrower than the lede on phones. Until the type steps up at
+   1024px, the lede keeps to two lines so it never outruns a one-line heading. */
+.start-top .title { text-wrap: pretty; }
 .start-top .lede { max-width: 21em; text-wrap: balance; }
-@media (min-width: 760px) { .start-top .lede { max-width: 30em; } }
-.hero-ring { position: relative; align-self: stretch; height: 300px; }
+@media (min-width: 760px) { .start-top .lede { max-width: 22em; } }
+/* On phones the lede is one short line, not a wrapped sentence. */
+.lede-full { display: none; }
+@media (min-width: 760px) { .lede-short { display: none; } .lede-full { display: inline; } }
+@media (min-width: 1024px) { .start-top .lede { max-width: 30em; } }
+.hero-ring { position: relative; align-self: stretch; height: 264px; }
 @media (min-width: 760px) { .hero-ring { height: 400px; } }
 
 /* Top bar text link. */
@@ -870,7 +908,7 @@ svg { display: block; flex: none; }
 @media (max-width: 899px) { .doc-toc + .doc-fade + .doc-section, .doc-toc ~ .doc-section:first-of-type { box-shadow: none; } }
 @media (min-width: 900px) { .doc-head { padding-top: 104px; } }
 .doc-section { padding: 40px 0 40px; scroll-margin-top: 24px; box-shadow: inset 0 1px 0 var(--grid); }
-.doc-h2 { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.doc-h2 { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -0.017em; }
 .doc-lede { margin-top: 8px; }
 .doc-body p { font-size: 15px; line-height: 25px; color: var(--ink-2); }
 .doc-body > section > * + * { margin-top: 20px; }
@@ -972,7 +1010,7 @@ svg { display: block; flex: none; }
 .specimen-tile { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; min-width: 0; }
 .specimen-tile[data-selected] { background: var(--raised); box-shadow: inset 0 0 0 1px var(--ring), 0 1px 2px rgba(0,0,0,.06); }
 .specimen-label { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; color: var(--ink-3); white-space: nowrap; }
-.specimen-value { font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+.specimen-value { font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
 .specimen-value span { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); margin-left: 3px; }
 .specimen-about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 0 3px; }
 .specimen-about div { padding: 0 12px; }
@@ -1016,7 +1054,7 @@ svg { display: block; flex: none; }
 @media (min-width: 720px) { .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
 .stat { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring); min-width: 0; }
 .stat-label { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--ink-3); white-space: nowrap; }
-.stat-value { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); white-space: nowrap; }
+.stat-value { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.017em; color: var(--ink); white-space: nowrap; }
 .stat-value span { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); margin-left: 4px; }
 .stat-sub { font-size: 12px; line-height: 16px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat-info { text-align: left; cursor: help; transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
@@ -1140,31 +1178,171 @@ svg { display: block; flex: none; }
 
 /* Examples: a real report and the slow demo, side by side. */
 .example-cards { display: grid; gap: 16px; margin-top: 16px; }
-@media (min-width: 760px) { .example-cards { grid-template-columns: 1fr 1fr; } }
 /* Each card opens on its picture, flush with the card's top and sides, then
    the words and the way in, padded below it. */
 .example { display: flex; flex-direction: column; justify-content: flex-start; gap: 16px; padding: 0 0 20px; overflow: hidden; transition: background-color var(--dur-fast) var(--ease-out); }
 .example:hover { background: var(--hover); }
-.example > :not(.example-art) { margin: 0 20px; }
+.example > :not(.ex-run) { margin: 0 20px; }
 .example-copy { display: flex; flex-direction: column; gap: 4px; }
-.example-art {
-  --floor: 20px; --reach: 0.86; /* the bars' baseline, and how much of the height CAP fills */
-  /* Inset by the card's 1px ring so the ring stays whole; corners concentric. */
-  position: relative; display: block; height: 176px; margin: 1px 1px 0; border-radius: 5px 5px 0 0; background: var(--recess); overflow: hidden;
-  box-shadow: inset 0 -1px 0 var(--ring);
+/* Lighthouse and DevTools (VsLens.tsx): one frame strip read through three
+   tools, picked by tabs above it. Lighthouse: a score over an empty dashed
+   strip. DevTools: every frame plain gray, nothing named. Cadence: late and
+   frozen frames in color, sections named beneath, the cause tagged above the
+   freeze. Frames uncover left to right; colors and notes cross-fade. */
+.lens { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.lens-tabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--recess); }
+.lens-tabs button {
+  height: 32px; padding: 0 14px; border-radius: 4px; display: flex; align-items: center;
+  font-size: 14px; line-height: 1; font-weight: 500; color: var(--ink-3);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
-.example-bars { position: absolute; left: -12px; right: -12px; bottom: var(--floor); top: 0; display: flex; align-items: flex-end; gap: 6px; }
-.example-bar { flex: 1; min-width: 0; height: calc(var(--h) * var(--reach)); transform-origin: 50% 100%; }
-.example-bar[data-late] { background: var(--bad); }
-.home-sec[data-shown] .example-bar { animation: frames-rise var(--dur-slow) var(--ease-out) calc(200ms + var(--i) * 30ms) both; }
-.example-budget { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--art-line); }
-.example-fps {
-  position: absolute; left: 16px; top: 16px; height: 28px; padding: 0 10px; border-radius: 6px;
-  display: flex; align-items: center; background: var(--solid); color: var(--on-solid); font-size: 13px; line-height: 1; font-weight: 500;
+.lens-tabs button:hover { color: var(--ink); }
+.lens-tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ring); }
+.lens-tabs .lens-ours { font-weight: 650; letter-spacing: -0.025em; font-size: 15px; }
+.lens-panel { align-self: stretch; padding: 24px; border-radius: 6px; background: var(--recess); }
+.lens-tl { display: flex; flex-direction: column; gap: 12px; }
+.lens .tl-track { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring); transition: background-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out); }
+.lens[data-lens="lighthouse"] .tl-track { background: transparent; box-shadow: none; outline: 2px dashed var(--ring-firm); outline-offset: -2px; }
+.lens .tl-frame { clip-path: inset(0 0 0 0); transition: clip-path var(--dur-slow) var(--ease-out) calc(var(--at) * 8ms); }
+.lens[data-lens="lighthouse"] .tl-frame { clip-path: inset(0 100% 0 0); transition-delay: 0ms; }
+.lens .tl-frame::before { transition: background-color var(--dur-slow) var(--ease-out); }
+.lens:not([data-lens="cadence"]) .tl-frame::before { background: var(--art-3); }
+.lens .tl-ms { transition: opacity var(--dur-base) var(--ease-out); }
+.lens:not([data-lens="cadence"]) .tl-ms { opacity: 0; }
+.lens-notes { position: relative; height: 28px; }
+.lens-note {
+  position: absolute; top: 0; height: 28px; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  opacity: 0; transform: translateY(4px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
-@media (prefers-reduced-motion: reduce) { .example-bar { animation: none !important; } }
+.lens-note[data-on] { opacity: 1; transform: none; }
+.lens-score { left: 6px; font-size: 13px; line-height: 1; font-weight: 500; color: var(--ink-2); }
+.lens-cause {
+  left: calc(100% * var(--c) / var(--slots)); top: 2px; height: 24px; padding: 0 8px; border-radius: 4px;
+  background: var(--solid); color: var(--on-solid); font-size: 12px; line-height: 1; font-weight: 500;
+  transform: translate(-50%, 4px);
+}
+.lens-cause[data-on] { transform: translate(-50%, 0); }
+.lens-groups { display: flex; padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--ink-3); opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
+.lens[data-lens="cadence"] .lens-groups { opacity: 1; }
+.lens-groups span { flex-basis: 0; min-width: 0; text-align: center; white-space: nowrap; }
+.lens-groups [data-bad] { color: var(--ink); font-weight: 500; }
+@media (min-width: 1024px) {
+  .rails .lens-tabs button { height: 36px; padding: 0 16px; font-size: 15px; }
+  .rails .lens-tabs .lens-ours { font-size: 17px; }
+  .lens-panel { padding: 32px; }
+  .rails .lens-score, .rails .lens-groups { font-size: 13px; }
+  .rails .lens-cause { height: 28px; padding: 0 10px; font-size: 13px; top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lens *, .lens *::before { transition: none !important; }
+}
+
+/* Run a test as one console (Console.tsx): one white panel, input on top and
+   output beneath, rows divided by hairlines. The install command folds out
+   to the full steps; the page field opens the page, copies the link or shows
+   a QR code for a phone in a popover; the runs list sits under it. */
+.console { width: 100%; max-width: 920px; margin: 0 auto; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring); }
+.console-row, .console-runs { padding: 20px; }
+.console > * + * { box-shadow: inset 0 1px 0 var(--grid); }
+.console .setup { padding: 0; overflow: hidden; border-radius: 6px 6px 0 0; }
+.console .setup-btn { padding: 0 20px; }
+.setup-cmd { font: 500 14px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink); white-space: nowrap; }
+.console .setup-title { margin-left: auto; font-weight: 400; color: var(--ink-3); }
+.console .setup-btn > svg { margin-left: 0; }
+.console .setup-body { padding: 4px 20px 20px; }
+
+/* The QR code for a phone: a button beside the field and a raised popover
+   that grows from it. Only where there's a mouse; on a phone you're there. */
+.qr-wrap { position: relative; display: flex; }
+.qr-btn { width: 44px; padding: 0; justify-content: center; }
+@media (max-width: 759px), (pointer: coarse) { .qr-wrap { display: none; } }
+.qr-pop {
+  position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; padding: 16px; border-radius: 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--ring-firm), 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform-origin: calc(100% - 22px) 0; animation: pop var(--dur-base) var(--ease-out) both;
+}
+.qr-pop .qr-frame { margin: 0; }
+.qr-pop .meta { white-space: nowrap; }
+.qr-pop .qr-frame .vs-handle { background: var(--raised); }
+@media (prefers-reduced-motion: reduce) { .qr-pop { animation: none; } }
+
+/* The runs: a head with the count and actions, then a row per run, its
+   frames as a strip of the run's stretches (each its worst frame). */
+.console-runs-head { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.console-runs-title { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); margin-right: auto; }
+.console-runs-title .muted { margin-left: 4px; font-weight: 400; }
+.console-error { margin-top: 12px; color: var(--bad); }
+.crun-list { margin-top: 12px; }
+.crun {
+  display: grid; align-items: center; gap: 4px 16px; min-height: 64px; padding: 12px 8px; margin: 0 -8px; border-radius: 6px; cursor: pointer;
+  grid-template-columns: 20px minmax(0, 1fr) auto 28px 32px;
+  grid-template-areas: "check name fps score del" ". strip strip strip strip";
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.crun:hover { background: var(--hover); }
+.crun > .check { grid-area: check; }
+.crun-name { grid-area: name; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.crun-device { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crun-sub { display: flex; gap: 12px; font-size: 13px; line-height: 16px; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
+.crun-sub span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.crun-strip { grid-area: strip; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; height: 24px; }
+.crun-strip span { border-radius: 2px; background: var(--signal); }
+.crun-strip [data-tier="late"] { background: var(--warn); }
+.crun-strip [data-tier="freeze"] { background: var(--bad); }
+.crun-strip [data-tier="none"] { background: var(--art-1); }
+.crun-fps { grid-area: fps; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.crun-score { grid-area: score; display: flex; }
+.crun > .icon-btn { grid-area: del; }
+@media (min-width: 760px) {
+  .crun { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1.4fr) 64px 28px 32px; grid-template-areas: "check name strip fps score del"; }
+  .crun-fps { text-align: right; }
+}
+/* No runs yet: one dashed row with empty frame slots, where the first lands. */
+.crun-empty {
+  margin-top: 12px; padding: 24px 20px; border-radius: 6px; outline: 2px dashed var(--ring-firm); outline-offset: -2px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: var(--ink-3);
+}
+.crun-empty-strip { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; width: 100%; max-width: 480px; height: 24px; }
+.crun-empty-strip span { border-radius: 2px; background: var(--art-1); }
+.console-foot { margin-top: 12px; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+@media (min-width: 1024px) {
+  .console-row, .console-runs { padding: 24px; }
+  .console .setup-btn { padding: 0 24px; height: 68px; }
+  .console .setup-body { padding: 4px 24px 24px; }
+  .rails .setup-cmd { font-size: 15px; }
+  .rails .console-runs-title, .rails .crun-device, .rails .crun-fps { font-size: 17px; line-height: 24px; }
+  .rails .crun-sub, .rails .console-foot { font-size: 15px; line-height: 20px; }
+  .rails .crun-empty { font-size: 15px; }
+}
+
+/* An example's picture: the top of its report in the timeline's material,
+   a recessed panel with the verdict and frame rate over a paper frame strip. */
+.ex-run { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--recess); }
+.ex-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* On the recessed panel the verdict is a white tag with a hairline, so it reads as a tag. */
+.ex-run .rating { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring-firm); }
+.ex-fps { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.ex-tl { display: flex; flex-direction: column; gap: 8px; }
+.ex-tl .tl-track, .ex-tl .tl-lane { display: block; }
+/* From 760px the cards stack, each with its picture on the left and its words
+   on the right, so the two strips line up for comparison. */
+@media (min-width: 760px) {
+  .example { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: minmax(24px, 1fr) auto auto minmax(24px, 1fr); gap: 0; padding: 0; }
+  .example > .ex-run { grid-column: 1; grid-row: 1 / -1; justify-content: center; }
+  .example > .example-copy { grid-column: 2; grid-row: 2; padding-bottom: 16px; }
+  .example > .example-go { grid-column: 2; grid-row: 3; align-self: start; }
+}
+.ex-tl .tl-track { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring); }
+.ex-run .tl-frame { clip-path: inset(0 100% 0 0); }
+.home-sec[data-shown] .ex-run .tl-frame { animation: tl-record var(--d) linear var(--t) both; }
+@media (prefers-reduced-motion: reduce) { .ex-run .tl-frame { clip-path: none; animation: none !important; } }
+@media (min-width: 1024px) {
+  .ex-run { padding: 24px; gap: 16px; }
+  .rails .ex-fps { font-size: 17px; line-height: 24px; }
+}
 .example-title { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); }
-.example-go { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 1; font-weight: 500; color: var(--ink); }
+.example-go { margin-top: auto; display: inline-flex; align-items: center; height: 24px; gap: 4px; font-size: 14px; line-height: 1; font-weight: 500; color: var(--ink); }
 .example-go svg { color: var(--ink-3); transition: transform var(--dur-fast) var(--ease-out); }
 .example:hover .example-go svg { transform: translateX(2px); }
 
@@ -1183,17 +1361,13 @@ svg { display: block; flex: none; }
 @media (min-width: 720px) {
   #root:has(.rails)::before {
     content: ""; position: absolute; inset: 0; max-width: var(--page, 960px); margin: 0 auto; pointer-events: none;
-    --rail: linear-gradient(var(--grid), var(--grid));
-    background:
-      var(--rail) 0 0 / 1px 100% no-repeat, var(--rail) 4px 0 / 1px 100% no-repeat,
-      var(--rail) 100% 0 / 1px 100% no-repeat, var(--rail) calc(100% - 4px) 0 / 1px 100% no-repeat;
+    display: none;
   }
 }
-.rails { margin: 0 calc(var(--gutter) * -1); box-shadow: inset 0 1px 0 var(--grid); }
+.rails { margin: 0 calc(var(--gutter) * -1); }
 .rails > section { padding-left: var(--gutter); padding-right: var(--gutter); }
-.rails > section + section { box-shadow: inset 0 1px 0 var(--grid); }
 #root:has(.rails) .footer-inner { box-shadow: none; }
-#root:has(.rails) .footer { box-shadow: inset 0 1px 0 var(--grid); }
+#root:has(.rails) .footer { box-shadow: none; }
 
 /* Each section: the heading above the content. Split sections put it in a
    column beside the content instead, so the page alternates. */
@@ -1212,26 +1386,26 @@ svg { display: block; flex: none; }
 .home-sec:not([data-shown]):not(.runs) > * { opacity: 0; transform: translateY(12px) scale(0.99); }
 .runs > * { transition: none; }
 /* How it works: three steps, each with a small picture on top. */
-.how-grid { list-style: none; display: grid; gap: 32px 16px; }
-@media (min-width: 600px) { .how-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.how-step { display: flex; flex-direction: column; }
-/* Each step's picture sits in its own recessed panel; the words sit below it, unboxed. */
-.how-visual { position: relative; height: 152px; border-radius: 6px; background: var(--recess); overflow: hidden; }
 .how-title { margin: 16px 0 2px; font-size: 15px; line-height: 20px; font-weight: 500; }
 
 /* The demo's mistakes, as tags. */
-.example-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.example-tag { height: 24px; padding: 0 8px; border-radius: 4px; display: inline-flex; align-items: center; box-shadow: inset 0 0 0 1px var(--ring-firm); color: var(--ink-2); font-size: 12px; line-height: 1; }
 
-/* Why it's free: four short facts. On phones each is a row, badge beside the
-   words; from 600px each is a card, badge above them. */
-.free-grid { list-style: none; display: grid; gap: 12px; }
-@media (min-width: 600px) { .free-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Free and open source: each fact as the literal token that proves it, in a
+   flat mono tag, with the fact beneath in gray. No boxes, no icons. Two by
+   two on phones and tablets, one row from 860px. */
+.free-grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
 @media (min-width: 860px) { .free-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.free { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 14px 16px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ring); }
-.free .free-tile { width: 44px; height: 44px; }
-@media (min-width: 600px) {
-  .free { flex-direction: column; align-items: flex-start; gap: 20px; padding: 20px; }
+.free { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; min-width: 0; }
+.free-token {
+  height: 32px; padding: 0 12px; display: inline-flex; align-items: center; max-width: 100%; border-radius: 6px; background: var(--recess);
+  font: 500 13px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink); white-space: nowrap;
+}
+.free-title { font-size: 14px; line-height: 20px; color: var(--ink-3); }
+@media (max-width: 399px) { .free-token { padding: 0 8px; font-size: 12px; } }
+@media (max-width: 339px) { .free-token { height: auto; padding: 6px 8px; line-height: 16px; white-space: normal; text-align: center; } }
+@media (min-width: 1024px) {
+  .rails .free-token { height: 36px; padding: 0 14px; font-size: 15px; }
+  .rails .free-title { font-size: 15px; line-height: 24px; }
 }
 /* Each fact's icon sits on an art badge. */
 .free-tile { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--ink); }
@@ -1246,7 +1420,7 @@ svg { display: block; flex: none; }
 .vs-row { display: grid; gap: 8px; }
 .vs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
 .vs-tool { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); }
-.vs-ours { font-size: 17px; font-weight: 650; letter-spacing: -0.035em; }
+.vs-ours { font-size: 17px; font-weight: 650; letter-spacing: -0.025em; }
 .vs-verdict { display: flex; align-items: center; gap: 8px; height: 28px; font-size: 13px; line-height: 1; color: var(--ink-3); white-space: nowrap; }
 .vs-ring { width: 28px; height: 28px; }
 @media (min-width: 760px) {
@@ -1335,30 +1509,20 @@ svg { display: block; flex: none; }
 @media (min-width: 1024px) {
   #root:has(.rails) { --page: 1200px; }
   #root:has(.rails) .shell, #root:has(.rails) .footer { max-width: var(--page); }
-  .rails .title { font-size: 40px; line-height: 48px; letter-spacing: -0.0525em; }
+  .rails .title { font-size: 40px; line-height: 48px; letter-spacing: -0.022em; }
   .rails .start-copy { max-width: 640px; }
   .rails .lede { font-size: 17px; line-height: 28px; }
-  .rails .subtitle { font-size: 30px; line-height: 38px; letter-spacing: -0.0475em; }
+  .rails .subtitle { font-size: 30px; line-height: 38px; letter-spacing: -0.021em; }
   .rails .home-head .lede { max-width: 640px; }
   .home-sec[data-split] { grid-template-columns: 320px minmax(0, 1fr); gap: 64px; align-items: center; }
   .rails .home-sec:not([data-split]) { gap: 48px; }
   .rails .home-body .meta, .rails .test-pane .meta { font-size: 15px; line-height: 24px; }
   .rails .example-title, .rails .how-title, .rails .test-pane .h2 { font-size: 17px; line-height: 24px; }
-  .rails .example { padding-bottom: 24px; gap: 20px; }
-  .rails .example > :not(.example-art) { margin: 0 24px; }
-  .rails .example-art { height: 232px; --floor: 24px; }
-  .rails .example-fps { left: 20px; top: 20px; height: 32px; padding: 0 12px; font-size: 15px; }
-  .rails .how-grid { gap: 24px; }
-  .rails .how-visual { height: auto; aspect-ratio: 5 / 4; }
+  .rails .example > :not(.ex-run) { margin: 0 24px; }
   .rails .how-title { margin-top: 20px; }
-  .rails .example-tag { height: 28px; padding: 0 10px; font-size: 13px; }
   .rails .example-go { font-size: 15px; }
   .rails .runs-head { margin-bottom: 24px; }
   .rails .setup-btn { font-size: 15px; }
-  .rails .free-grid { gap: 16px; }
-  .rails .free { padding: 24px; gap: 24px; }
-  .rails .free .free-tile { width: 48px; height: 48px; }
-  .rails .free .free-tile svg { width: 18px; height: 18px; }
   .rails .vs-tool { font-size: 17px; line-height: 24px; }
   .rails .vs-verdict { font-size: 15px; }
   .rails .vs-ours { font-size: 19px; }
@@ -1382,27 +1546,50 @@ svg { display: block; flex: none; }
   .rails .runs-hint { font-size: 15px; }
 }
 
-/* Double rails: each side is two hairlines 4px apart, like a track. The
-   hairlines between sections run to the inner line. Phones have no side
-   rails, so their hairlines run edge to edge. */
-.rails, .rails > section { position: relative; }
-@media (min-width: 720px) {
-  .rails, .rails > section + section, #root:has(.rails) .footer { box-shadow: none; }
-  #root:has(.rails) .footer { position: relative; }
-  .rails::before, .rails > section + section::before, #root:has(.rails) .footer::before {
-    content: ""; position: absolute; top: 0; left: 5px; right: 5px; height: 1px; background: var(--grid); pointer-events: none;
-  }
+/* Home type scales with the screen instead of jumping at one breakpoint:
+   phones 33 to 36 (the hero title) / 24 / 15, tablets about 38 / 28 / 17, laptops 44 / 32 / 17,
+   wide screens 52 / 36 / 18 (hero title, section heading, lede). */
+.rails {
+  --fs-title: clamp(30px, 22px + 2.2vw, 52px);
+  --fs-sub: clamp(24px, 19px + 1.2vw, 36px);
+  --fs-lede: clamp(15px, 13.5px + 0.4vw, 18px);
 }
+/* Line heights round to the 4px scale, so the fluid sizes never leave
+   anything below them on a half pixel (which blurs small text and icons). */
+.rails .start .title { font-size: var(--fs-title); line-height: 1.15; line-height: round(nearest, calc(var(--fs-title) * 1.15), 4px); letter-spacing: -0.022em; }
+.rails .home-head .subtitle { font-size: var(--fs-sub); line-height: 1.2; line-height: round(nearest, calc(var(--fs-sub) * 1.2), 4px); letter-spacing: -0.021em; }
+.rails .start .lede, .rails .home-head .lede { font-size: var(--fs-lede); line-height: 1.6; line-height: round(nearest, calc(var(--fs-lede) * 1.6), 4px); }
+/* Without the split, every section heading centers, phones included. */
+@media (max-width: 859px) { .home-sec[data-split] .home-head { align-items: center; text-align: center; } }
+@media (min-width: 1024px) {
+  /* Split sections: the heading takes a third, the picture two. */
+  .rails .home-sec[data-split] { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); grid-template-columns: max(280px, round(down, calc((100% - 64px) / 3), 4px)) minmax(0, 1fr); }
+  /* Hero: the copy and the blueprint share the row near evenly, the title
+     wrapping to two lines so the copy reads as a block, not a thin strip. */
+  .rails .start-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; }
+  .rails .start-copy { max-width: none; gap: 16px; }
+  .rails .start .title { max-width: 10em; }
+  .rails .start .lede { max-width: 24em; }
+}
+
+/* Single rails: each side is one hairline, and the hairlines between
+   sections run edge to edge, meeting the rails in a clean T. */
+.rails, .rails > section { position: relative; }
 
 /* On desktop the hero fills the first screen under the top bar (and the
    banner while it's open), up to a cap so tall screens don't go empty. The
-   copy keeps its place at the top and the orbit takes the rest; the type
-   stays at its size. */
+   hero splits: the copy on the left and the blueprint on the right, both
+   centered in that screen, so the drawing fills the width instead of
+   floating in white. */
 @media (min-width: 1024px) {
-  .rails .start { --chrome: 72px; min-height: min(calc(100svh - var(--chrome)), 960px); padding-bottom: 0; }
+  .rails .start { --chrome: 72px; min-height: min(calc(100svh - var(--chrome)), 960px); justify-content: center; padding: 48px var(--gutter); }
   #root:has(.banner) .rails .start { --chrome: 112px; }
-  .rails .start-top { flex: 1; gap: 32px; }
-  .rails .hero-ring { flex: 1; height: auto; min-height: 440px; }
+  /* Split: the copy on the left, at its one-line width, and the stack filling
+     the rest of the row at the screen's height. */
+  .rails .start-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 40px; text-align: left; }
+  .rails .start-top .start-copy { align-items: flex-start; }
+  .rails .start-top .start-actions { justify-content: flex-start; }
+  .rails .hero-ring { align-self: center; width: auto; height: clamp(440px, 64svh, 600px); }
 }
 
 /* The hero's ring in flat art (HeroOrbit.tsx), kept inside the page's frame.
@@ -1424,6 +1611,31 @@ svg { display: block; flex: none; }
 .hero-ring-tube { fill: none; stroke: var(--art-2); stroke-linecap: round; }
 .hero-ring-dot { fill: var(--art-pop); }
 
+/* The hero's stack (HeroBlueprint.tsx), in the frame timeline's material:
+   each section a slab with a recessed top and two darker edges, gray blocks
+   on it, an ink selection frame with ringed corners for the scroll, and red
+   on the section it catches on. */
+.hero-bp svg { -webkit-mask-image: none; mask-image: none; overflow: visible; }
+.bp-slab polygon { stroke-width: 3; stroke-linejoin: round; transition: fill var(--dur-slow) var(--ease-out), stroke var(--dur-slow) var(--ease-out); }
+.bp-top { fill: var(--recess); stroke: var(--recess); }
+.bp-side-l { fill: var(--art-1); stroke: var(--art-1); }
+.bp-side-r { fill: var(--art-2); stroke: var(--art-2); }
+.bp-block { fill: var(--art-3); stroke: var(--art-3); }
+.bp-slab[data-bad] .bp-top { fill: color-mix(in oklab, var(--bad) 10%, var(--paper)); stroke: color-mix(in oklab, var(--bad) 10%, var(--paper)); }
+.bp-slab[data-bad] .bp-side-l { fill: color-mix(in oklab, var(--bad) 22%, var(--paper)); stroke: color-mix(in oklab, var(--bad) 22%, var(--paper)); }
+.bp-slab[data-bad] .bp-side-r { fill: color-mix(in oklab, var(--bad) 34%, var(--paper)); stroke: color-mix(in oklab, var(--bad) 34%, var(--paper)); }
+.bp-slab[data-bad] .bp-block { fill: var(--bad); stroke: var(--bad); }
+.bp-frame polygon { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; transition: stroke var(--dur-base) var(--ease-out); }
+.bp-handle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; transition: stroke var(--dur-base) var(--ease-out); }
+.bp-frame[data-caught] polygon, .bp-frame[data-caught] .bp-handle { stroke: var(--bad); }
+.bp-label { font-size: 13px; font-weight: 500; fill: var(--ink-3); transition: fill var(--dur-slow) var(--ease-out); }
+.bp-leader[data-bad] .bp-label { fill: var(--ink); }
+.bp-value { opacity: 0; transform: translateY(6px); transform-box: fill-box; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.bp-value[data-on] { opacity: 1; transform: none; }
+.bp-value rect { fill: var(--bad); }
+.bp-value text { font-size: 12px; font-weight: 500; fill: #fff; }
+@media (min-width: 1024px) { .bp-label { font-size: 15px; } .bp-value text { font-size: 13px; } }
+
 
 /* Art: the flat material the home page's pictures are drawn in. A gray bar
    or tile; a frame the page missed (data-miss) is an empty outlined slot,
@@ -1431,93 +1643,231 @@ svg { display: block; flex: none; }
    (data-empty) is the lightest tone. */
 .art { border-radius: 4px; background: var(--art-3); }
 .art[data-miss] { background: none; box-shadow: inset 0 0 0 2px var(--art-line); }
-/* In the device rows a missed frame is a red bar, so the phone's chop reads at a glance. */
-.frames-slab.art[data-miss] { background: var(--bad); box-shadow: none; }
 .art[data-empty] { background: var(--art-1); }
 .test-link-perf.art { background: var(--art-1); }
 /* A badge in the art: the lightest tone with the art's outline, ink icon. */
 .free-tile.art { background: var(--art-1); box-shadow: inset 0 0 0 2px var(--art-line); border-radius: 6px; }
 
 
-/* Frame rows: a row per device, one bar per screen refresh, on a rail.
-   Each rises when its refresh passed. The device's
-   mark and frame rate lead each row. */
-.frames { margin: 0; display: flex; flex-direction: column; gap: 24px; }
-.frames-row { display: flex; flex-direction: column; gap: 4px; }
+/* Frame timeline (FrameTimeline.tsx): a row per device, headed by its mark
+   and frame rate, over a recessed track. Each frame is a block as long as it
+   took, on a faint grid of 16.7 ms refreshes, so a late frame visibly spans
+   two cells and a freeze several. On time gray, late amber, freeze red. */
 .frames-head { display: flex; align-items: center; gap: 10px; height: 28px; }
 .frames-icon { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--recess); color: var(--ink); }
 .frames-icon svg { width: 14px; height: 14px; }
 .frames-device { flex: 1; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); }
 .frames-fps { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); white-space: nowrap; }
 .frames-unit { margin-left: 4px; font-weight: 400; color: var(--ink-3); }
-.frames-track { position: relative; height: 88px; }
-.frames-slab { position: absolute; bottom: 14px; height: 72px; width: calc(100% / 30 * .62); transform-origin: 50% 100%; transform: scaleY(0); }
-.frames[data-play] .frames-slab { animation: frames-rise var(--dur-base) var(--ease-out) var(--t) both; }
-@keyframes frames-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-/* A chunky rail for the bars to stand on, ringed at both ends. */
-.frames-rail { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-radius: 3px; background: var(--art-1); }
-.frames-rail::before, .frames-rail::after { content: ""; position: absolute; top: -5px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 3px var(--art-line); }
-.frames-rail::before { left: 0; }
-.frames-rail::after { right: 0; }
-@media (prefers-reduced-motion: reduce) { .frames-slab { transform: none; animation: none !important; } }
+.tl { margin: 0; display: flex; flex-direction: column; gap: 20px; }
+.tl-row {
+  display: grid; align-items: center; gap: 8px 12px;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head plate" "lane lane";
+}
+.tl-row > .frames-head { grid-area: head; }
+.tl-lanebox { grid-area: lane; min-width: 0; }
+.tl-axis-row { grid-template-areas: "lane lane"; }
+/* A lane's readout plate: its frame rate on a raised face, lit like the
+   frames, where the signal leaves the lane. It lights up once recorded. */
+.frames-plate {
+  grid-area: plate; height: 28px; padding: 0 10px; display: flex; align-items: center; justify-content: center; border-radius: 6px;
+  font-size: 15px; line-height: 20px; font-weight: 450; color: var(--ink); white-space: nowrap;
+  /* Quieter than the frames: a faint lift on the face, a soft top edge and
+     a short close shadow, so it reads raised without competing with them. */
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--face-hi) 25%, transparent), transparent 60%), var(--raised);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 30%, transparent), inset 0 0 0 1px var(--ring), 0 1px 2px var(--face-drop);
+}
+.frames-plate > * { transition: opacity var(--dur-base) var(--ease-out); }
+.tl:not([data-done]) .frames-plate > * { opacity: 0; }
+/* The track's inset is even on all sides; the refresh grid lives in the lane. */
+.tl-track { height: calc(var(--lane-h) + 2 * var(--pad)); padding: var(--pad); border-radius: 6px; background: var(--recess); }
+.tl-lane {
+  position: relative; height: 100%;
+  background: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / calc(100% / var(--slots)) 100%;
+}
+.tl-frame {
+  position: absolute; top: 0; bottom: 0; display: flex;
+  left: calc(100% * var(--at) / var(--slots) + 1px); width: calc(100% * var(--n) / var(--slots) - 2px);
+}
+/* Equal frames and equal gaps: every refresh is the same whole number of
+   device pixels (--unit), the lane is exactly that many refreshes wide and
+   centered in its track, and the grid and the ms axis use the same step.
+   Rounded edges alone gave equal frames but gaps that alternated a pixel. */
+:root { --px: 1px; }
+@media (min-resolution: 1.25dppx) { :root { --px: 0.8px; } }
+@media (min-resolution: 1.5dppx) { :root { --px: 0.6667px; } }
+@media (min-resolution: 2dppx) { :root { --px: 0.5px; } }
+@media (min-resolution: 3dppx) { :root { --px: 0.3333px; } }
+.tl, .pipe-tl, .ex-tl, .lens-tl, .hero-tl { --pad: 6px; --lane-h: 36px; }
+.hero-tl { --lane-h: 64px; }
+.lens-tl { --lane-h: 48px; }
+.pipe-tl { --lane-h: 44px; }
+@media (min-width: 1024px) { .tl, .pipe-tl { --pad: 8px; --lane-h: 56px; } .ex-tl { --pad: 8px; --lane-h: 40px; } .lens-tl { --pad: 8px; --lane-h: 64px; } .hero-tl { --pad: 8px; --lane-h: 112px; } }
+@supports (width: round(down, 1px, 1px)) {
+  .tl-lanebox, .pipe-tl, .ex-tl, .lens-tl, .hero-tl { container-type: inline-size; }
+  .tl-track, .tl-axis, .lens-notes, .lens-groups, .hero-measure {
+    --inner: calc(100cqw - 2 * var(--pad));
+    --unit: round(down, calc(var(--inner) / var(--slots)), var(--px));
+    --w: calc(var(--unit) * var(--slots));
+    --off: round(down, calc((var(--inner) - var(--w)) / 2), var(--px));
+  }
+  /* What's left over pads all four sides alike, so the frames sit in an even
+     frame; the frames keep their height and the track grows to hold them. */
+  .tl-track { height: auto; padding: calc(var(--pad) + var(--off)); }
+  .tl-lane { width: var(--w); height: var(--lane-h); background-size: var(--unit) 100%; }
+  .tl-frame { left: calc(var(--at) * var(--unit) + 1px); width: calc(var(--n) * var(--unit) - 2px); }
+  .tl .tl-axis { width: var(--w); margin-left: calc(var(--pad) + var(--off)); margin-right: 0; }
+  .lens-groups { padding: 0 calc(var(--pad) + var(--off)); }
+  .lens-score { left: calc(var(--pad) + var(--off)); }
+  .lens-cause { left: calc(var(--pad) + var(--off) + var(--c) * var(--unit)); }
+  .hero-measure { margin-left: calc(var(--pad) + var(--off) + var(--at) * var(--unit) + 1px); width: calc(var(--n) * var(--unit) - 2px); }
+}
+.tl-frame::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: var(--signal); }
+.tl-frame[data-tier="late"]::before { background: var(--warn); }
+.tl-frame[data-tier="freeze"]::before { background: var(--bad); }
+/* Each frame is uncovered left to right over its own (slowed) duration, so
+   a freeze visibly takes longer to draw. A clip, not a scale, so its label
+   never squashes. */
+.tl[data-play] .tl-frame { animation: tl-record var(--d) linear var(--t) both; }
+.tl:not([data-play]) .tl-frame { clip-path: inset(0 100% 0 0); }
+@keyframes tl-record { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* The frame rate appears once the recording ends, and counts up. */
+.tl .frames-fps { transition: opacity var(--dur-base) var(--ease-out); }
+.tl:not([data-done]) .frames-fps { opacity: 0; }
+/* A freeze carries its length; late frames read by their width alone. */
+.tl-ms { position: relative; margin: auto; font-size: 12px; line-height: 1; font-weight: 500; white-space: nowrap; color: #fff; }
+.tl-axis { position: relative; height: 16px; margin: -8px 6px 0; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.tl-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.tl-axis span:first-child { transform: none; }
+.tl-axis span:last-child { transform: translateX(-100%); }
+@media (prefers-reduced-motion: reduce) { .tl-frame { clip-path: none !important; animation: none !important; } }
 @media (min-width: 1024px) {
   .frames-head { height: 32px; gap: 12px; }
   .frames-icon { width: 32px; height: 32px; }
   .frames-icon svg { width: 16px; height: 16px; }
   .rails .frames-device, .rails .frames-fps { font-size: 17px; line-height: 24px; }
-  .frames { gap: 36px; }
-  .frames-track { height: 144px; }
-  .frames-slab { height: 124px; }
+  .tl { gap: 28px; }
+  /* Desktop: the name sits in a column on its branch, just above the line,
+     the lane in the middle and the plate at its end. Two equal rows put the
+     line (the track's middle) exactly on the boundary the name rests on. */
+  .tl-row { grid-template-columns: 152px minmax(0, 1fr) 104px; grid-template-rows: 1fr 1fr; grid-template-areas: "head lane plate" ". lane plate"; gap: 0 16px; }
+  .tl-row > .frames-head { grid-row: 1 / 3; }
+  /* With the signal line (home), the name rests on its branch instead. */
+  /* With the signal line (home), the name is a cable tag threaded on its
+     branch: centered on the line in its column, the groove running into
+     one side and out the other to the lane. Quiet raised, like the readout
+     plate; the name alone, no icon. */
+  .rails:has(> .signal) .tl-row > .frames-head {
+    grid-row: 1 / 3; align-self: center; justify-self: center; height: 32px; padding: 0 12px; border-radius: 6px;
+    background: var(--raised);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+  }
+  .rails:has(> .signal) .tl-row .frames-icon { display: none; }
+  .rails:has(> .signal) .tl-row .frames-device { font-size: 15px; line-height: 20px; }
+  .tl-lanebox, .frames-plate { grid-row: 1 / 3; }
+  .tl-axis-row { grid-template-rows: auto; grid-template-areas: ". lane ."; }
+  .tl-axis-row .tl-lanebox { grid-row: auto; }
+  .frames-plate { height: 48px; padding: 0; }
+  .rails .frames-plate { font-size: 17px; line-height: 24px; }
+  .tl-axis { margin: -12px 8px 0; }
+  .rails .tl-ms, .rails .tl-axis { font-size: 13px; }
 }
 
-/* How it works, as flat art (HowVisuals.tsx): each picture fills its panel
-   and runs off its edges. */
-.art-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.art-a1 { fill: var(--art-1); }
-.art-a2 { fill: var(--art-2); }
-.art-a3 { fill: var(--art-3); }
-.art-edge { stroke: var(--art-line); stroke-width: 3; }
-.art-ink { fill: var(--solid); }
-.art-pop { fill: var(--art-pop); }
-.art-code { font: 500 13px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; fill: var(--on-solid); }
-.art-slot { fill: none; stroke: var(--art-line); stroke-width: 2; stroke-dasharray: 6 6; }
-.art-file { font: 400 12px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; fill: var(--ink-2); }
-.art-guide { stroke: var(--art-line); stroke-width: 2; stroke-linecap: round; }
-.art-mark { fill: none; stroke: var(--on-solid); stroke-width: 1.5; stroke-linecap: round; }
-/* Once the probe is in, its slot's outline goes. */
-.home-sec[data-shown] .art-slot { animation: art-fill var(--dur-base) var(--ease-out) 1300ms both; }
-@keyframes art-fill { to { opacity: 0; } }
-.art-handle { fill: var(--recess); stroke: var(--art-line); stroke-width: 3; }
-.art-handle-ink { stroke: var(--ink); stroke-width: 2.5; }
-.art-frame { fill: none; stroke: var(--ink); stroke-width: 2.5; }
-.art-trail { fill: none; stroke: var(--art-line); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 12; }
-/* The probe drops into its slot, the page scrolls under the window, and the
-   needle swings into the late ticks, each once the section is in view. */
-.art-drop { transform-box: view-box; }
-.home-sec[data-shown] .art-drop { animation: how-drop 900ms var(--ease-in-out) 400ms both; }
-@keyframes how-drop { from { transform: translate(56px, -118px); } }
-.art-scroll { animation: art-scroll 8s linear infinite; }
-@keyframes art-scroll { to { transform: translateY(var(--loop)); } }
-.art-thumb { animation: art-thumb 8s linear infinite; }
-@keyframes art-thumb { to { transform: translateY(100px); } }
-.art-label { font-family: "Satoshi", system-ui, sans-serif; font-size: 15px; font-weight: 500; }
-.art-tag { font-size: 13px; }
-.art-bad { fill: var(--bad); }
-/* The report's rows grow from zero in turn; the frame and its cause land on the short one after. */
-.art-grow { transform-box: fill-box; transform-origin: 0 50%; }
-.home-sec[data-shown] .art-grow { animation: art-grow var(--dur-slow) var(--ease-out) calc(300ms + var(--i) * 80ms) both; }
-@keyframes art-grow { from { transform: scaleX(0); } }
-.home-sec:not([data-shown]) .art-flag { opacity: 0; }
-.home-sec[data-shown] .art-flag { animation: art-land var(--dur-slow) var(--ease-out) 900ms both; }
-@keyframes art-land { from { opacity: 0; transform: translateY(6px); } }
+/* How it works as one pipeline (HowPipeline.tsx): from 1024px one
+   recessed band in three equal cells, each picture
+   centered in its cell with the same inset, and each step's title and line
+   centered under it, each numbered on a handle on the band's top edge. On
+   phones and tablets each stage is its own panel. */
+.pipe { list-style: none; display: grid; gap: 32px; }
+.pipe-step { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.pipe-stage { position: relative; padding: 32px 24px; border-radius: 6px; background: var(--recess); display: flex; align-items: center; justify-content: center; }
+.pipe-step .how-title { margin-top: 16px; }
+@media (min-width: 1024px) {
+  .pipe { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: 0; }
+  .pipe::before { content: ""; grid-row: 1; grid-column: 1 / -1; border-radius: 6px; background: var(--recess); }
+  .pipe-step { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; }
+  .pipe-step:nth-child(1) { grid-column: 1; }
+  .pipe-step:nth-child(2) { grid-column: 2; }
+  .pipe-step:nth-child(3) { grid-column: 3; }
+  .pipe-step > .how-title, .pipe-step > .meta { padding: 0 24px; text-align: center; }
+  /* 5:4, rounded to the 4px scale so nothing below lands on a half pixel. */
+  .pipe { container-type: inline-size; }
+  .pipe-stage { grid-row: 1; height: auto; aspect-ratio: 5 / 4; height: round(nearest, calc(100cqw / 3 * 0.8), 4px); aspect-ratio: auto; padding: 40px; background: none; }
+  .pipe-step .how-title { grid-row: 2; }
+  .pipe-step .meta { grid-row: 3; }
+}
+/* Each stage is numbered on a ringed handle centered on its panel's top
+   edge (the band's, on desktop), like Run a test. The ring is the art outline
+   until that stage plays, then turns ink and stays. */
+.pipe-stage { margin-top: 14px; }
+.pipe-num {
+  position: absolute; top: -14px; left: 50%; margin-left: -14px; z-index: 1;
+  display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--art-line); font-size: 13px; line-height: 1; font-weight: 600; color: var(--ink-3);
+  transition: box-shadow var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.pipe-num[data-on] { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+@media (min-width: 1024px) {
+  .pipe-stage { margin-top: 0; }
+  .pipe::before { margin-top: 16px; }
+  .pipe-stage { margin-top: 16px; }
+  .pipe-num { top: -16px; width: 32px; height: 32px; margin-left: -16px; font-size: 15px; }
+}
+
+/* Stage 1: the layout file, a white card on the recess, with the probe's
+   line dropping into the slot among its gray code lines. */
+.pipe-file {
+  width: 100%; max-width: 280px; padding: 16px; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pipe-file-name { font: 500 12px/16px ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink-3); margin-bottom: 2px; }
+.pipe-line { height: 10px; border-radius: 4px; background: var(--art-2); }
+.pipe-in { margin-left: 16px; }
+.pipe-slot { position: relative; height: 28px; margin-left: 32px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--art-line); transition: box-shadow var(--dur-base) var(--ease-out); }
+.pipe-probe {
+  position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; padding: 0 10px; border-radius: 4px; background: var(--solid); color: var(--on-solid);
+  font: 500 12px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; white-space: nowrap;
+  opacity: 0; transform: translate(28px, -36px);
+  transition: opacity var(--dur-base) var(--ease-out), transform 520ms var(--ease-in-out);
+}
+.pipe[data-dropped] .pipe-probe { opacity: 1; transform: none; }
+.pipe[data-dropped] .pipe-slot { box-shadow: inset 0 0 0 2px transparent; transition-delay: 520ms; }
+
+/* Stage 2: the page as a slab stack, the ?perf tag, and the frame stepping
+   down to Gallery. */
+/* On phones and tablets the stack has a set height; in the band it fills its cell. */
+.pipe-svg { display: block; width: auto; height: 152px; max-width: 100%; overflow: visible; }
+@media (min-width: 1024px) { .pipe-svg { height: 100%; } }
+.pipe-perf {
+  position: absolute; top: 20px; left: 20px; height: 28px; padding: 0 10px; display: flex; align-items: center; border-radius: 4px;
+  background: var(--solid); color: var(--on-solid); font: 500 12px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0;
+  opacity: 0; transform: translateY(6px); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.pipe[data-framed] .pipe-perf { opacity: 1; transform: none; }
+.pipe-frame { opacity: 0; transform-box: view-box; transition: opacity var(--dur-slow) var(--ease-out), transform 420ms var(--ease-in-out); }
+.pipe[data-framed] .pipe-frame { opacity: 1; }
+.pipe[data-moved] .pipe-frame { transform: translateY(var(--drop)); }
+.pipe-frame .bp-handle { stroke-width: 1.5; }
+/* On the recessed band, the slab tops and the track are paper, like the file card. */
+.pipe .bp-top { fill: var(--paper); stroke: var(--paper); }
+.pipe .tl-track { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring); }
+
+/* Stage 3: the recorded frames, grouped by section, recording in once the
+   frame has caught. */
+.pipe-tl { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.pipe .tl-frame { clip-path: inset(0 100% 0 0); }
+.pipe[data-recording] .tl-frame { animation: tl-record var(--d) linear var(--t) both; }
+.pipe-groups { display: flex; padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.pipe-groups span { flex-basis: 0; text-align: center; transition: color var(--dur-slow) var(--ease-out); }
+.pipe[data-caught] .pipe-groups [data-bad] { color: var(--ink); font-weight: 500; }
+@media (min-width: 1024px) {
+  .pipe-perf { top: 24px; left: 24px; }
+  .rails .pipe-groups { font-size: 13px; padding: 0 8px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .art-drop, .art-scroll, .art-thumb { animation: none !important; }
-  .home-sec[data-shown] .art-slot { animation: none; opacity: 0; }
-  .art-grow, .art-flag { animation: none !important; }
+  .pipe *, .pipe-frame { transition: none !important; animation: none !important; }
+  .pipe .tl-frame { clip-path: none; }
 }
-
-.how-frames { display: flex; align-items: flex-end; gap: 4px; height: 48px; }
-.how-frame { width: 8px; height: 100%; }
 
 /* No runs yet: the frames a run will fill, as empty slots in the lightest
    art tone running off both sides, inside the dashed outline the site uses
@@ -1564,9 +1914,9 @@ svg { display: block; flex: none; }
 .score[data-level="warn"] { --score-fill: color-mix(in srgb, var(--warn) 10%, transparent); }
 .score[data-level="bad"] { --score-fill: color-mix(in srgb, var(--bad) 8%, transparent); }
 .score { border-radius: 50%; background: var(--score-fill); }
-.score-num { position: relative; font-size: 12px; line-height: 1; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+.score-num { position: relative; font-size: 12px; line-height: 1; font-weight: 600; color: var(--ink); letter-spacing: 0; }
 .score[data-large] .score-num { font-size: 19px; }
-.score[data-small] .score-num { font-size: 10px; letter-spacing: -0.04em; }
+.score[data-small] .score-num { font-size: 10px; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .score-arc { transition: none; } }
 /* The report's overall score leads its header, beside the device and page.
    Each overview tile carries its category's score on the right of its label. */
@@ -1574,17 +1924,15 @@ svg { display: block; flex: none; }
 .report .tile-label { gap: 8px; }
 
 /* Docs in the frame: the same rails as the rest of the site. On wide screens
-   the section list has its own lane, divided from the text by a double line
-   (the rails' motif), and each section is a cell whose hairline runs from
+   the section list has its own lane, divided from the text by a hairline
+   like the rails, and each section is a cell whose hairline runs from
    that line to the rail. */
 .doc-frame { display: grid; grid-template-columns: minmax(0, 1fr); }
 .doc-side { display: none; }
 @media (min-width: 900px) {
   .doc-frame {
     grid-template-columns: 224px minmax(0, 1fr);
-    background:
-      linear-gradient(var(--grid), var(--grid)) 219px 0 / 1px 100% no-repeat,
-      linear-gradient(var(--grid), var(--grid)) 223px 0 / 1px 100% no-repeat;
+    background: linear-gradient(var(--grid), var(--grid)) 223px 0 / 1px 100% no-repeat;
   }
   .doc-side { display: block; position: sticky; top: 0; align-self: start; padding: 40px 24px 40px var(--gutter); }
 }
@@ -1663,3 +2011,1550 @@ svg { display: block; flex: none; }
 .doc-tag { background: none; box-shadow: inset 0 0 0 1px var(--ring-firm); }
 @media (max-width: 480px) { .specimen-value span { display: none; } }
 .specimen-label { gap: 6px; }
+
+
+/* Hero (HeroSignal.tsx): the copy, then one wide trace of a scroll. Every
+   frame records in on time but one, which freezes; a dimension bracket then
+   spans it and reads its length. On desktop the title sits left and the lede
+   and actions right, bottom-aligned, over the trace. */
+.rails .hero { gap: 48px; }
+.hero-copy { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.hero-side { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.hero .lede { max-width: 22em; text-wrap: balance; }
+.hero .title { text-wrap: balance; }
+.hero .start-actions { margin-top: 0; }
+.hero-signal { margin: 0; align-self: stretch; width: 100%; }
+.hero-tl { display: flex; flex-direction: column; }
+.hero-signal .tl-frame { animation: tl-record var(--d) linear var(--t) both; }
+.hero-measure {
+  position: relative; align-self: flex-start; height: 44px;
+  margin-left: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--at) / var(--slots));
+  width: calc((100% - 2 * var(--pad)) * var(--n) / var(--slots));
+}
+.hero-measure-tag {
+  position: absolute; top: 0; left: 50%; height: 24px; padding: 0 8px; border-radius: 4px; display: flex; align-items: center;
+  background: var(--bad); color: #fff; font-size: 12px; line-height: 1; font-weight: 500; white-space: nowrap;
+  transform: translateX(-50%); animation: measure-tag var(--dur-slow) var(--ease-out) calc(var(--end) + 120ms) both;
+}
+/* The bracket: a line across the freeze with ticks down to the track. */
+.hero-measure-line {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  border: 2px solid var(--bad); border-bottom: 0; border-radius: 2px 2px 0 0;
+  animation: measure-line var(--dur-slow) var(--ease-out) var(--end) both;
+}
+@keyframes measure-line { from { transform: scaleX(0); } }
+@keyframes measure-tag { from { opacity: 0; transform: translate(-50%, 6px); } }
+@media (min-width: 1024px) {
+  .rails .hero { gap: 72px; }
+  .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: end; gap: 48px; text-align: left; }
+  .hero-side { align-items: flex-start; }
+  .rails .hero .title { max-width: 10em; }
+  .rails .hero .lede { max-width: none; font-size: var(--fs-lede); }
+  .hero-measure { height: 52px; }
+  .rails .hero-measure-tag { height: 28px; padding: 0 10px; font-size: 13px; }
+  .hero-measure-line { height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-signal .tl-frame, .hero-measure-tag, .hero-measure-line { animation: none; }
+}
+
+/* The signal line (SignalLine.tsx): one neutral line down the page, fading in
+   at the top, down the edges and across between sections, into each picture at its trace
+   and out the other side. Each leg draws in as its picture comes into view. */
+.signal { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 1; }
+/* Only the groove draws in; the paths inside a port stay solid. */
+.signal-leg > path {
+  fill: none; stroke-dasharray: 1 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-draw) var(--ease-in-out);
+}
+.signal-leg[data-on] > path { stroke-dashoffset: 0; }
+/* The groove, lit from above: a 6px bevel rim, faint and even on both
+   sides so the channel reads on any heading and round every corner; a 2px
+   dark floor centered in it; and a 1px lit lip on the lower wall, offset
+   straight down so it never slides under the floor at a turn. */
+.signal .groove-rim, .signal .port-pin-rim { stroke: var(--groove-rim); stroke-width: 6; stroke-linecap: butt; }
+.signal .groove { stroke: var(--groove); stroke-width: 2; }
+.signal .groove-catch { stroke: var(--groove-catch); stroke-width: 1; transform: translateY(1.5px); }
+/* Ports: a socket set into the picture's edge, the groove running in as a
+   pin. The one it leaves from is there as the leg sets off; the one it
+   enters seats once the groove reaches it. */
+.signal .port-rim { fill: none; stroke: var(--well-ring); stroke-width: 1; }
+.signal .port-pin, .signal .port-pin-rim, .signal .port-pin-catch { fill: none; }
+.signal .port-pin { stroke: var(--groove); stroke-width: 2; }
+.signal .port-pin-catch { stroke: var(--groove-catch); stroke-width: 1; }
+.signal .port {
+  transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0.6);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.signal-leg[data-on] .port { opacity: 1; transform: none; }
+.signal-leg[data-on] .port[data-side="in"] { transition-delay: calc(var(--dur-draw) - 120ms); }
+@media (prefers-reduced-motion: reduce) {
+  .signal-leg > path { stroke-dashoffset: 0; transition: none; }
+  .signal .port { opacity: 1; transform: none; transition: none; }
+}
+
+/* Lighter weights on the home page (a trial): headings drop to regular, and
+   medium labels and buttons to 450, a half step Inter's variable axis allows.
+   Labels and tags follow: 450 on fills and in mono, 400 for quiet labels. */
+#root:has(.rails) .start .title, .rails .home-head .subtitle { font-weight: 400; }
+#root:has(.rails) .brand-word { font-weight: 550; }
+#root:has(.rails) .topbar-link, #root:has(.rails) .btn,
+.rails .frames-device, .rails .frames-fps, .rails .ex-fps, .rails .example-title, .rails .example-go,
+.rails .console-runs-title, .rails .crun-device, .rails .crun-fps, .rails .setup-title, .rails .how-title,
+.rails .lens-tabs button, .rails .lens-score, .rails .lens-groups [data-bad],
+.rails .pipe-groups [data-bad], .rails .field-label { font-weight: 450; }
+.rails .lens-tabs .lens-ours { font-weight: 550; }
+.rails .rating, .rails .tl-ms, .rails .hero-measure-tag, .rails .lens-cause,
+.rails .free-token, .rails .setup-cmd, .rails .pipe-probe, .rails .pipe-perf,
+.rails .score-num, #root:has(.rails) .banner a { font-weight: 450; }
+.rails .pipe-file-name, .rails .lens-score { font-weight: 400; }
+
+/* Depth in the hero trace and the frame timeline (a trial): the track sinks into the page, the
+   frames stand on it, each with a face lit from above, a bright top edge and
+   a short shadow beneath. */
+/* The well keeps its fill to the top: the floor lightens a touch toward the
+   bottom, a short shadow tucks under the top lip only, and the bottom lip
+   catches light, so the edge reads as an edge on a dark page, not a fade
+   into it. */
+.hero-signal .tl-track, .tl .tl-track {
+  background: linear-gradient(to bottom, var(--recess), var(--well-end));
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), inset 0 0 0 1px var(--well-ring);
+}
+.hero-signal .tl-frame::before, .tl .tl-frame::before { --fill: var(--signal); }
+.tl .tl-frame[data-tier="late"]::before { --fill: var(--warn); }
+.hero-signal .tl-frame[data-tier="freeze"]::before, .tl .tl-frame[data-tier="freeze"]::before { --fill: var(--bad); }
+.hero-signal .tl-frame::before, .tl .tl-frame::before {
+  background:
+    linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)),
+    var(--fill);
+  box-shadow: inset 0 1px 0 var(--face-edge), inset 0 -3px 6px -2px var(--face-base), 0 3px 6px -2px var(--face-drop);
+}
+/* The record clip leaves room for that shadow, so it isn't cut off once drawn. */
+.hero-signal .tl-frame, .tl[data-play] .tl-frame { animation-name: tl-record-deep; }
+@keyframes tl-record-deep { from { clip-path: inset(-8px 100% -8px -8px); } to { clip-path: inset(-8px -8px -8px -8px); } }
+/* The measure in the same material as the frames: the tag lit from above
+   with a bright top edge and a short shadow; the bracket casts the same
+   shadow and its top bar catches the same light. */
+.hero-measure-tag {
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--bad);
+  box-shadow: inset 0 1px 0 var(--face-edge), inset 0 -2px 3px -1px var(--face-base), 0 3px 6px -2px var(--face-drop);
+}
+.hero-measure-line {
+  border-color: color-mix(in oklab, var(--bad), #000 12%);
+  border-top-color: color-mix(in oklab, var(--bad), #fff 18%);
+  filter: drop-shadow(0 2px 2px var(--face-drop));
+}
+
+
+/* Smaller screens: practical over decorative.
+   - Timeline: the lane takes the full width; its fps sits on a small plate
+     at the end of the name's row, and the signal leaves from the lane.
+   - Lighthouse and DevTools: only the flagged section is named, so narrow
+     names never collide; the others keep their place.
+   - How it works: tighter panels and a smaller picture, so three steps
+     don't run three screens long. */
+@media (max-width: 1023px) {
+  .frames-plate { font-size: 13px; line-height: 16px; }
+  .rails .frames-plate { font-size: 13px; line-height: 16px; }
+}
+@media (max-width: 759px) {
+  .lens-groups span:not([data-bad]) { visibility: hidden; }
+  .pipe { gap: 24px; }
+  .pipe-stage { padding: 20px 16px; }
+  .pipe-svg { height: 160px; }
+  .pipe-step .how-title { margin-top: 12px; }
+}
+/* Phones and tablets: the hero fills the first screen under the top bar
+   and the banner, its copy and trace centered in it, and
+   the trace stands taller so it carries that height. */
+@media (max-width: 1023px) {
+  /* --hero-top is where the hero starts, measured (the banner wraps
+     differently at every width), so it ends exactly at the fold. */
+  .rails .hero { min-height: calc(100svh - var(--hero-top, 64px)); justify-content: center; }
+  .hero-tl { --lane-h: 136px; }
+  .rails .hero { gap: 56px; }
+}
+/* Phones: less on screen. The signal line needs page edges to run on, and
+   in a phone's 8px gutter it's clutter, so it's off; the pictures stand on
+   their own. Example cards keep their title and link without the extra
+   line, and the console drops its storage note. */
+@media (max-width: 719px) {
+  .signal { display: none; }
+  .example .meta, .console-foot { display: none; }
+}
+
+/* Depth in How it works and Example reports, from the same tokens as the
+   hero and the timeline. What holds sinks (the steps' band and panels, the
+   code file, each frame track), what you press or that sits on top rises
+   (the example cards, the probe and ?perf tags, the rating), and frames are
+   lit faces. Tracks here sit on a recessed panel, so they keep the page's
+   own fill and take the well's edges. */
+.pipe::before, .pipe-stage, .ex-run {
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), inset 0 0 0 1px var(--well-ring);
+}
+@media (min-width: 1024px) { .pipe-stage { box-shadow: none; } }
+.pipe-file, .pipe .tl-track, .ex-tl .tl-track {
+  background: linear-gradient(to bottom, var(--paper), color-mix(in oklab, var(--paper), var(--well-end) 35%));
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), inset 0 0 0 1px var(--well-ring);
+}
+.pipe .tl-frame::before, .ex-tl .tl-frame::before { --fill: var(--signal); }
+.pipe .tl-frame[data-tier="late"]::before, .ex-tl .tl-frame[data-tier="late"]::before { --fill: var(--warn); }
+.pipe .tl-frame[data-tier="freeze"]::before, .ex-tl .tl-frame[data-tier="freeze"]::before { --fill: var(--bad); }
+.pipe .tl-frame::before, .ex-tl .tl-frame::before {
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--fill);
+  box-shadow: inset 0 1px 0 var(--face-edge), inset 0 -3px 6px -2px var(--face-base), 0 3px 6px -2px var(--face-drop);
+}
+.pipe[data-recording] .tl-frame, .home-sec[data-shown] .ex-run .tl-frame { animation-name: tl-record-deep; }
+/* Raised, quietly: the cards you press and the tags on top. */
+.rails .card.example {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 20%, transparent), inset 0 0 0 1px var(--ring), 0 2px 6px -2px var(--face-drop);
+}
+.pipe-probe, .pipe-perf, .ex-run .rating {
+  background-image: linear-gradient(to bottom, color-mix(in oklab, var(--face-hi) 40%, transparent), transparent 60%, color-mix(in oklab, var(--face-lo) 50%, transparent));
+}
+.pipe-probe, .pipe-perf { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 50%, transparent), 0 2px 4px -1px var(--face-drop); }
+.rails .ex-run .rating { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 30%, transparent), inset 0 0 0 1px var(--ring-firm), 0 1px 2px var(--face-drop); }
+
+/* Hero: the heading's lines sit tighter, as display type should. */
+.rails .hero .title { line-height: 1.05; line-height: round(nearest, calc(var(--fs-title) * 1.05), 4px); }
+/* How it works below 1024px: every step's panel is as tall as the first
+   (the layout file), its picture centered in it, so the three read as a set. */
+@media (max-width: 759px) { .pipe-stage { height: 208px; } }
+@media (min-width: 760px) and (max-width: 1023px) { .pipe-stage { height: 232px; } }
+
+/* Step numbers as sockets: a round well set into the panel's top edge,
+   straddling it like the signal line's ports, in the wells' neutral
+   material. When its step plays, a lit neutral disc seats into the well
+   and the number comes up to full ink. */
+.pipe-num {
+  width: 32px; height: 32px; margin-left: -16px; top: -16px; isolation: isolate;
+  background: linear-gradient(to bottom, var(--port-top), var(--recess) 35%, var(--well-end));
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), inset 0 0 0 1px var(--well-ring);
+  font-weight: 500; color: var(--ink-3);
+}
+.pipe-num::before {
+  content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: 50%;
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), color-mix(in oklab, var(--raised), var(--ink) 12%);
+  box-shadow: inset 0 1px 0 var(--face-edge), 0 2px 3px -1px var(--face-drop);
+  opacity: 0; transform: scale(0.5);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.pipe-num[data-on] { box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), inset 0 0 0 1px var(--well-ring); color: var(--ink); }
+.pipe-num[data-on]::before { opacity: 1; transform: none; }
+@media (min-width: 1024px) {
+  .pipe-num { width: 36px; height: 36px; margin-left: -18px; top: -18px; }
+  .pipe::before { margin-top: 18px; }
+  .pipe-stage { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .pipe-num::before { transition: none; } }
+/* Optical centering, measured from the ink: the badge sits on whole pixels
+   (its column can be a fractional width), digits are proportional so a
+   narrow one carries no side space, and the desktop digit is 14px, the size
+   whose ink lands centered in a 36px circle at 1x, 2x and 3x (15px sat
+   half a pixel low at all three). */
+.pipe-num { font-variant-numeric: proportional-nums; left: round(nearest, 50%, 1px); }
+@media (min-width: 1024px) { .pipe-num { font-size: 14px; } }
+/* Steps on whole pixels: the outer columns round down to a whole width and
+   the middle one takes the remainder (at most 2px more), so every badge
+   and picture starts on the pixel grid. */
+@media (min-width: 1024px) {
+  .pipe { grid-template-columns: round(down, calc(100% / 3), 1px) minmax(0, 1fr) round(down, calc(100% / 3), 1px); }
+}
+/* A seated disc reads centered only in an evenly lit socket: at this size a
+   top-lip shadow narrows the top gap and a lit bottom lip and drop shadow
+   widen the bottom one, so the disc looks high. The socket shades evenly
+   all round, and the disc, resting in it, casts only a hairline. */
+.pipe-num, .pipe-num[data-on] {
+  background: radial-gradient(circle at 50% 50%, var(--recess) 55%, var(--port-top));
+  box-shadow: inset 0 0 2px var(--well-lip), inset 0 0 0 1px var(--well-ring);
+}
+.pipe-num::before { box-shadow: inset 0 1px 0 var(--face-edge), 0 0 0 0.5px var(--face-drop); }
+.pipe-num::before {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--face-hi) 50%, transparent), transparent 70%), color-mix(in oklab, var(--raised), var(--ink) 12%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 45%, transparent), inset 0 0 0 1px var(--ring), 0 0 0 0.5px var(--face-drop);
+}
+/* Quieter still: the step disc and the readout plate keep only a soft top
+   edge, a ring and a hairline of shadow, so they read as raised without
+   looking lit. */
+.pipe-num::before {
+  background: color-mix(in oklab, var(--raised), var(--ink) 12%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 20%, transparent), inset 0 0 0 1px var(--ring), 0 0 0 0.5px var(--face-drop);
+}
+.frames-plate {
+  background: var(--raised);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+}
+
+/* Under 1024px (home): each lane's top row carries the name as a tag on
+   the left and the readout plate on the right, in the same badge styling
+   as the wide layout. */
+@media (max-width: 1023px) {
+  .rails:has(> .signal) .tl-row > .frames-head {
+    justify-self: start; height: 28px; padding: 0 10px; border-radius: 6px; gap: 0;
+    background: var(--raised);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+  }
+  .rails:has(> .signal) .tl-row .frames-icon { display: none; }
+  .rails:has(> .signal) .tl-row .frames-device { flex: none; font-size: 13px; line-height: 16px; }
+}
+/* The step disc takes the badges' fill (the name tags and readout plates). */
+.pipe-num::before { background: var(--raised); }
+/* The example reports' rating tags in the page's one badge style (name
+   tags, readout plates, step discs): a flat raised fill, a faint top edge,
+   a ring and a 1px shadow. No lit face. */
+.rails .ex-run .rating {
+  background: var(--raised);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+}
+
+/* Depth in the last three sections, from the same tokens and recipes:
+   wells hold (the lens panel and its track, the tool switch, fields, the
+   console's run strips), badges sit on top in the one badge style (the
+   chosen tool, the cause tag, the proof tokens), frames are lit faces, and
+   the console, a thing you work in, lifts quietly like the example cards. */
+.rails {
+  --well: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), inset 0 0 0 1px var(--well-ring);
+  --badge: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+}
+/* Lighthouse and DevTools miss this */
+.lens-panel, .lens-tabs { box-shadow: var(--well); }
+.lens .tl-track {
+  background: linear-gradient(to bottom, var(--paper), color-mix(in oklab, var(--paper), var(--well-end) 35%));
+  box-shadow: var(--well);
+}
+.lens[data-lens="lighthouse"] .tl-track { background: transparent; box-shadow: none; }
+.lens-tabs button[aria-selected="true"] { background: var(--raised); box-shadow: var(--badge); }
+.lens .tl-frame::before { --fill: var(--signal); }
+.lens .tl-frame[data-tier="late"]::before { --fill: var(--warn); }
+.lens .tl-frame[data-tier="freeze"]::before { --fill: var(--bad); }
+.lens:not([data-lens="cadence"]) .tl-frame::before { --fill: var(--art-3); }
+.lens .tl-frame::before {
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--fill);
+  box-shadow: inset 0 1px 0 var(--face-edge), inset 0 -3px 6px -2px var(--face-base), 0 3px 6px -2px var(--face-drop);
+}
+/* The uncover clip leaves room for the frames' shadow. */
+.lens .tl-frame { clip-path: inset(-8px -8px -8px -8px); }
+.lens[data-lens="lighthouse"] .tl-frame { clip-path: inset(-8px 100% -8px -8px); }
+.rails .lens-cause { background: var(--raised); color: var(--ink); box-shadow: var(--badge); }
+/* Free and open source */
+.rails .free-token { background: var(--raised); box-shadow: var(--badge); }
+/* Run a test */
+.rails .console { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 20%, transparent), inset 0 0 0 1px var(--ring), 0 2px 6px -2px var(--face-drop); }
+.rails .console > * + * { box-shadow: inset 0 1px 0 var(--grid); }
+.rails .field { background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); }
+.rails .field:focus { box-shadow: var(--well), inset 0 0 0 1.5px var(--ink); }
+.rails .crun-strip span:not([data-tier="none"]) {
+  background-image: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 60%, transparent);
+}
+
+/* The theme switch, in the footer: a sunk track with the chosen option as a
+   badge, like the tool switch in Lighthouse and DevTools miss this. */
+.theme-switch {
+  display: inline-flex; align-self: flex-start; gap: 2px; padding: 2px; margin-top: 16px; border-radius: 6px;
+  background: var(--recess);
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), inset 0 0 0 1px var(--well-ring);
+}
+.theme-switch button {
+  height: 28px; padding: 0 10px 0 8px; border-radius: 4px; display: flex; align-items: center; gap: 6px;
+  font-size: 13px; line-height: 1; font-weight: 450; color: var(--ink-3);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button[aria-checked="true"] {
+  color: var(--ink); background: var(--raised);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+}
+
+/* Run a test, input beside output (Console.tsx). The left column is what
+   you do, in one aligned stack of label-and-box fields with space between
+   them and no rules: Install (the command in a sunk box, Copy set inside
+   it, the full steps folding out under it), then Page. The right column is
+   what comes back, your runs. One hairline divides the two; phones stack
+   them, the runs underneath. */
+.console-in { display: flex; flex-direction: column; gap: 24px; padding: 20px; }
+.rails .console-in > .console-row { padding: 0; box-shadow: none; }
+.rails .console .setup { overflow: visible; border-radius: 0; }
+/* The command box: a field's height, inset and well; Copy is centered on
+   its line and inset as far from the right as from the top (8px). */
+.cmd-box {
+  display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 8px 0 14px; border-radius: 6px;
+  background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well);
+}
+.rails .setup-cmd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 450; }
+.cmd-copy {
+  height: 28px; padding: 0 10px 0 8px; gap: 6px; border-radius: 4px; display: inline-flex; align-items: center; flex: none;
+  font-size: 13px; line-height: 1; font-weight: 450; color: var(--ink-2); background: var(--raised); box-shadow: var(--badge);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.cmd-copy:hover { color: var(--ink); }
+/* The steps fold out from a quiet text toggle under the box. */
+.setup-more {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-top: 8px;
+  font-size: 13px; line-height: 1; font-weight: 450; color: var(--ink-3); transition: color var(--dur-fast) var(--ease-out);
+}
+.setup-more:hover { color: var(--ink); }
+.setup-more svg { transition: transform var(--dur-slow) var(--ease-out); }
+.setup-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rails .console .setup-body { padding: 16px 0 0; }
+/* Hover: no gray wash. A run row says it's a link by bringing its quiet
+   line up to ink, and the remove button by its icon alone. */
+.rails .crun:hover { background: none; }
+.crun-sub { transition: color var(--dur-fast) var(--ease-out); }
+.rails .crun:hover .crun-sub { color: var(--ink-2); }
+.rails .crun .icon-btn:hover { background: none; }
+@media (min-width: 1024px) {
+  .rails .console { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); max-width: none; }
+  .rails .console > * + * { box-shadow: inset 1px 0 0 var(--grid); }
+  .console-in { padding: 24px; gap: 28px; }
+  .rails .setup-cmd { font-size: 15px; }
+  .cmd-copy, .setup-more { font-size: 14px; }
+}
+/* In the input column the page field takes the full width, its actions on
+   a row beneath (QR and Copy link quiet, Open filling the rest). */
+.console-in .link-row { flex-wrap: wrap; }
+.console-in .link-row .field { flex-basis: 100%; }
+.console-in .link-row .btn-primary { flex: 1; }
+/* A run's quiet line skips missing parts, so it starts on the name's edge. */
+.crun-sub > span:empty { display: none; }
+
+/* Icon-only buttons (copy, the QR code, remove): square, the icon centered,
+   16px in a 44 button, 14px below that. Their name lives in a tooltip. */
+.icon-only { aspect-ratio: 1; padding: 0; justify-content: center; gap: 0; }
+.btn-lg.icon-only { width: 44px; }
+.btn-lg.icon-only svg { width: 16px; height: 16px; }
+.icon-only .copy-swap { margin: 0; }
+.cmd-copy.icon-only { width: 28px; padding: 0; }
+
+/* The tooltip: a minimal raised card above the button, only as wide as its
+   words, on hover and keyboard focus. It rises 4px into place; floating, it
+   gets a firm ring and a visible shadow so it never blends into a panel. */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip); position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 8px);
+  height: 24px; padding: 0 8px; border-radius: 6px; display: flex; align-items: center; white-space: nowrap;
+  font: 450 12px/1 Inter, system-ui, sans-serif; letter-spacing: 0; color: var(--ink);
+  background: var(--raised); box-shadow: inset 0 0 0 1px var(--ring-firm), 0 4px 12px -2px var(--shadow);
+  opacity: 0; transform: translate(-50%, 4px); pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 300ms; }
+/* Once shown, a change (Copy link to Copied) swaps in place, no delay. */
+[data-tip][data-done]::after { transition-delay: 0ms; }
+[data-tip]:disabled::after { display: none; }
+@media (hover: none) { [data-tip]:not([data-done])::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { [data-tip]::after { transform: translate(-50%, 0); transition: opacity var(--dur-fast) var(--ease-out); } }
+/* The QR button now starts its row, so the popover opens rightward from it. */
+.qr-pop { right: auto; left: 0; transform-origin: 22px 0; }
+/* Inside a code box (which clips what's outside it) the tooltip sits to the
+   button's left, in the box's header row, rising in the same way. */
+.code-copy[data-tip]::after { left: auto; bottom: auto; right: calc(100% + 8px); top: 50%; transform: translate(4px, -50%); }
+.code-copy[data-tip]:hover::after, .code-copy[data-tip]:focus-visible::after { transform: translate(0, -50%); }
+
+/* Intro once per session (Home.tsx): when it already played, the frames are
+   simply there (no recording animation) and, for the first frames only, no
+   transition runs, so the page opens finished rather than sliding into it. */
+html[data-still] .rails .tl-frame, html[data-still] .hero-measure-tag, html[data-still] .hero-measure-line { animation: none !important; }
+/* Lighthouse's lens hides the scroll frames with a clip, so it keeps its clip. */
+html[data-still] .rails .tl-frame:not(.lens[data-lens="lighthouse"] .tl-frame), html[data-still] .hero-measure-tag, html[data-still] .hero-measure-line { clip-path: none !important; }
+html[data-settling] .rails *, html[data-settling] .rails *::before, html[data-settling] .rails *::after { transition: none !important; }
+
+/* Neutral, not solid: buttons and labels that were a solid fill (black in
+   light, off-white in dark) are neutral gray badges in both themes: a gray
+   a step off the raised fill, ink text, the badge's faint top edge, ring
+   and 1px shadow. The primary button keeps its lead by its fill against the
+   secondary's outline; hover deepens the gray a step. */
+:root { --neutral: color-mix(in oklab, var(--raised), var(--ink) 8%); --neutral-hover: color-mix(in oklab, var(--raised), var(--ink) 14%); }
+.btn-primary {
+  color: var(--ink); background: var(--neutral);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+}
+.btn-primary:hover { background: var(--neutral-hover); }
+.pipe-probe, .pipe-perf, .vs-cause {
+  color: var(--ink); background: var(--neutral);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+}
+
+/* No container borders (a trial): what holds things (tracks, panels, the
+   console, cards, fields, sockets, the theme switch) reads by its fill and
+   its shading alone, with no ring. Badges, which sit on top, keep theirs. */
+:root, :root[data-theme="dark"] { --well-ring: transparent; }
+.rails .card.example { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 20%, transparent), 0 2px 6px -2px var(--face-drop); }
+.rails .console { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 20%, transparent), 0 2px 6px -2px var(--face-drop); }
+.rails .field:focus { box-shadow: var(--well), inset 0 0 0 1.5px var(--ink); }
+
+/* Outer depth, now that containers have no ring. A well is cut into the
+   page: a faint dark edge just outside its top lip and a lit one just
+   outside its bottom. Raised containers (the console, the example cards)
+   stand off it: a close contact shadow plus a soft spread beneath. */
+:root {
+  --well-out: 0 -1px 0 rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.9);
+  --lift: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 25%, transparent), 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 28px -14px rgba(0, 0, 0, 0.18);
+}
+:root[data-theme="dark"] {
+  --well-out: 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --lift: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 12%, transparent), 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 32px -14px rgba(0, 0, 0, 0.8);
+}
+.hero-signal .tl-track, .tl .tl-track, .pipe::before, .pipe-stage, .ex-run, .pipe-file, .pipe .tl-track, .ex-tl .tl-track,
+.lens-panel, .lens-tabs, .lens .tl-track, .rails .field, .cmd-box, .theme-switch {
+  box-shadow: var(--well-in, inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch)), var(--well-out);
+}
+.lens[data-lens="lighthouse"] .tl-track { box-shadow: none; }
+.rails .field:focus { box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), var(--well-out), inset 0 0 0 1.5px var(--ink); }
+@media (min-width: 1024px) { .pipe-stage { box-shadow: none; } }
+/* The example card's strip area is flush with the card's edges, so it
+   shades inside only; the card carries the outer edge. */
+.ex-run { box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch); }
+.rails .card.example, .rails .console { box-shadow: var(--lift); }
+/* Firmer outer edges, so a well reads even on a raised panel (the console):
+   a clearer dark edge above its lip, a brighter lit edge below. Inside the
+   console the fields' fill sits a step further from the panel's. */
+:root { --well-out: 0 -1px 0 rgba(0, 0, 0, 0.09), 0 1px 0 #ffffff; }
+:root[data-theme="dark"] { --well-out: 0 -1px 0 rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.1); }
+.console .field, .console .cmd-box {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--recess), var(--ink) 4%), color-mix(in oklab, var(--well-end), var(--ink) 4%));
+}
+:root:not([data-theme="dark"]) .console .field, :root:not([data-theme="dark"]) .console .cmd-box {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--recess), var(--ink) 3%), var(--recess));
+}
+/* A raised container needs to separate from the page by more than a shadow:
+   in dark mode its fill sits a step above the page; in light mode (white on
+   white) its lift is firmer. */
+:root { --lift: inset 0 1px 0 #ffffff, 0 1px 3px rgba(0, 0, 0, 0.08), 0 16px 36px -16px rgba(0, 0, 0, 0.24); }
+:root[data-theme="dark"] .rails .console, :root[data-theme="dark"] .rails .card.example { background: color-mix(in oklab, var(--paper), var(--raised) 45%); }
+:root[data-theme="dark"] .rails .card.example .ex-run { background: var(--recess); }
+
+/* An example card's strip is a well inset in the card, 8px from its edges
+   on every side it meets, not flush: flush, its inner shading made it read
+   shorter than the text half beside it. Its corners take the small 4px
+   radius (half the card's would fall off the scale). */
+.rails .card.example .ex-run {
+  margin: 8px 8px 0; border-radius: 4px;
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch);
+}
+@media (min-width: 760px) {
+  .rails .card.example .ex-run { margin: 8px 0 8px 8px; }
+}
+/* Dark: the inset well sits darker than the card holding it (a step above
+   the page's black), so it reads sunk; the track inside keeps the page's own
+   black, a step darker again. */
+:root[data-theme="dark"] .rails .card.example .ex-run { background: color-mix(in oklab, var(--paper), var(--raised) 18%); }
+/* The rating badges (Smooth, Choppy) carry no ring: their fill, faint top
+   edge and 1px shadow set them off the well. */
+.rails .ex-run .rating { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); }
+/* No ring on the theme switch's chosen option or the proof tokens either:
+   fill, faint top edge and a 1px shadow, like the rating badges. */
+.theme-switch button[aria-checked="true"], .rails .free-token {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent);
+}
+/* Ringless too: the Lighthouse / DevTools / cadence switch's chosen tool,
+   the <Cadence /> and ?perf tags in How it works, and the timeline's name
+   tags and readout plates. */
+.lens-tabs button[aria-selected="true"], .pipe-probe, .pipe-perf,
+.rails:has(> .signal) .tl-row > .frames-head, .frames-plate {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent);
+}
+
+/* Light mode, a step more outer depth: on white, edges need more than dark
+   mode to read. Badges get a firmer contact shadow plus a short soft one;
+   wells a clearer edge above the lip and a deeper shade under it; raised
+   containers a firmer lift. Dark mode is unchanged. */
+:root:not([data-theme="dark"]) {
+  --well-out: 0 -1px 0 rgba(0, 0, 0, 0.13), 0 1px 0 #ffffff;
+  --well-lip: rgba(0, 0, 0, 0.14);
+  --lift: inset 0 1px 0 #ffffff, 0 1px 3px rgba(0, 0, 0, 0.1), 0 20px 44px -18px rgba(0, 0, 0, 0.3);
+  --badge-out: inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 8px -3px rgba(0, 0, 0, 0.12);
+}
+:root:not([data-theme="dark"]) :is(.lens-tabs button[aria-selected="true"], .pipe-probe, .pipe-perf, .frames-plate, .theme-switch button[aria-checked="true"], .rails .free-token, .rails .ex-run .rating, .pipe-num::before),
+:root:not([data-theme="dark"]) .rails:has(> .signal) .tl-row > .frames-head {
+  box-shadow: var(--badge-out);
+}
+:root:not([data-theme="dark"]) .btn-primary, :root:not([data-theme="dark"]) .lens-cause, :root:not([data-theme="dark"]) .cmd-copy {
+  box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out);
+}
+
+/* Sockets as connector housings: with wells unringed, a sunk socket melted
+   into the track it straddles. It's now a small raised housing clamped over
+   the container's edge, in the badges' raised fill, a faint top edge and a
+   short shadow, with the groove running into it as a pin. */
+:root { --port-drop: rgba(0, 0, 0, 0.2); }
+:root[data-theme="dark"] { --port-drop: rgba(0, 0, 0, 0.75); }
+.signal .port > rect:first-child { fill: var(--raised); filter: drop-shadow(0 1px 1.5px var(--port-drop)); }
+.signal .port-rim { stroke: color-mix(in oklab, var(--face-edge) 30%, transparent); stroke-width: 1; clip-path: inset(0 0 60% 0); }
+.signal .port-rim { display: none; }
+/* The primary button carries no ring either: fill, faint top edge and its
+   shadow, like the ringless badges. (Secondary buttons keep their outline;
+   it's their whole shape.) */
+.btn-primary { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); }
+:root:not([data-theme="dark"]) .btn-primary { box-shadow: var(--badge-out); }
+/* Key buttons in the signal's green: the one green button on the page, the
+   main action tied to the signal line and the on-time frames. Near-black
+   text in both themes reads clearly on it (about 6:1 on light mode's green,
+   more on dark's); hover deepens it a step. No ring; the same soft shadow. */
+.btn-primary { background: var(--signal); color: #0b0b0a; }
+.btn-primary:hover { background: color-mix(in oklab, var(--signal), #000 10%); }
+:root[data-theme="dark"] .btn-primary:hover { background: color-mix(in oklab, var(--signal), #fff 12%); }
+/* White text on the key buttons, so they take a deeper shade of the signal
+   green that holds white at about 5:1 (the signal itself gives only 3.3:1
+   in light mode and 2.2:1 in dark); hover lifts it a step. */
+:root { --signal-strong: #15803d; }
+.btn-primary { background: var(--signal-strong); color: #ffffff; }
+.btn-primary:hover, :root[data-theme="dark"] .btn-primary:hover { background: color-mix(in oklab, var(--signal-strong), #fff 10%); }
+/* Key buttons match the track green exactly: the frames' own material (the
+   signal fill under the lit face) in each theme, white text. White on this
+   green is low contrast (about 3.3:1 light, 2.2:1 dark), so the label is a
+   half step heavier with a faint shadow under its letters. */
+.btn-primary {
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--signal);
+  color: #ffffff; font-weight: 550; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+.btn-primary:hover, :root[data-theme="dark"] .btn-primary:hover {
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), color-mix(in oklab, var(--signal), #000 8%);
+}
+/* Key buttons are flat: the track green as a plain fill, no lit face, no
+   top edge, no shadow. Hover deepens the fill a step. */
+.btn-primary, :root:not([data-theme="dark"]) .btn-primary { background: var(--signal); box-shadow: none; }
+.btn-primary:hover, :root[data-theme="dark"] .btn-primary:hover { background: color-mix(in oklab, var(--signal), #000 8%); }
+/* Dark mode: the key button's green a step deeper than the frames', so its
+   white label reads better (about 3.4:1 against 2.2:1). */
+:root[data-theme="dark"] .btn-primary { background: color-mix(in oklab, var(--signal), #000 22%); }
+:root[data-theme="dark"] .btn-primary:hover { background: color-mix(in oklab, var(--signal), #000 14%); }
+/* Key buttons, inverted neutrals: a neutral charcoal with white text in
+   light mode, a neutral light gray with near-black text in dark. Flat (no
+   face, edge or shadow), no warm tint; hover moves a step toward the page. */
+.btn-primary, :root:not([data-theme="dark"]) .btn-primary {
+  background: #1f1f1f; color: #ffffff; box-shadow: none; text-shadow: none; font-weight: 500;
+}
+.btn-primary:hover, :root:not([data-theme="dark"]) .btn-primary:hover { background: #333333; }
+:root[data-theme="dark"] .btn-primary { background: #e8e8e8; color: #111111; }
+:root[data-theme="dark"] .btn-primary:hover { background: #d4d4d4; }
+
+/* Hero, with the refresh dial (HeroDial.tsx): the copy and the dial side by
+   side on desktop (copy left, dial right, both centered in the first
+   screen); stacked and centered below that. */
+.hero-dial { position: relative; margin: 0; width: min(100%, 360px); align-self: center; aspect-ratio: 1; }
+.hero-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hero-dial-ring { position: absolute; pointer-events: none; }
+.dial-well { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.12)); }
+:root[data-theme="dark"] .dial-well { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.7)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.06)); }
+.dial-lip { fill: none; stroke: var(--well-catch); stroke-width: 1; }
+.dial-tick { stroke: var(--art-line); stroke-width: 1.5; stroke-linecap: round; }
+.dial-tick[data-major] { stroke: var(--ink-3); stroke-width: 2; }
+.dial-frames { filter: drop-shadow(0 1px 1px var(--face-drop)); }
+.dial-frame { fill: none; stroke: var(--signal); stroke-dasharray: 1 1; stroke-dashoffset: 0; animation: dial-record var(--d) linear var(--t) both; }
+.dial-frame[data-freeze] { stroke: var(--bad); }
+@keyframes dial-record { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* The sweep hand: goes round once, then leaves. */
+.dial-hand { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: 0; transform-origin: 0 0;
+  animation: dial-sweep var(--record) linear var(--start) both, dial-hand-out var(--dur-base) var(--ease-out) calc(var(--start) + var(--record)) forwards; }
+@keyframes dial-sweep { from { opacity: 1; transform: rotate(0deg); } to { opacity: 1; transform: rotate(360deg); } }
+@keyframes dial-hand-out { from { opacity: 1; transform: rotate(360deg); } to { opacity: 0; transform: rotate(360deg); } }
+/* The measure appears once the hand is round. */
+.dial-measure { fill: none; stroke: var(--bad); stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
+.dial-tag-wrap { overflow: visible; }
+.dial-tag {
+  display: flex; align-items: center; justify-content: center; width: max-content; height: 28px; margin: 0 auto; padding: 0 10px; border-radius: 4px;
+  background: var(--bad); color: #fff; font-size: 14px; line-height: 1; font-weight: 500;
+  opacity: 0; transform: translateY(6px); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.hero-dial[data-done] .dial-measure, .hero-dial[data-done] .dial-tag { opacity: 1; transform: none; }
+/* The readout: the second's frame rate, centered. */
+.dial-readout {
+  position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; gap: 6px; padding-top: calc(50% - 28px);
+  font-size: 48px; line-height: 56px; font-weight: 400; letter-spacing: -0.02em; color: var(--ink); pointer-events: none;
+}
+.dial-unit { font-size: 17px; line-height: 1; color: var(--ink-3); letter-spacing: 0; }
+.hero-dial:not([data-done]) .dial-readout > * { opacity: 0; }
+.dial-readout > * { transition: opacity var(--dur-base) var(--ease-out); }
+html[data-still] .dial-frame, html[data-still] .dial-hand { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .dial-frame, .dial-hand { animation: none; } .dial-hand { opacity: 0; } }
+@media (max-width: 1023px) { .hero-dial { width: min(100%, 340px); } }
+@media (min-width: 1024px) {
+  .rails .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 64px; }
+  .rails .hero .hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; text-align: left; }
+  .rails .hero .hero-side { gap: 24px; }
+  .rails .hero .lede { max-width: 26em; }
+  .hero-dial { width: clamp(360px, 34vw, 460px); }
+  .dial-readout { font-size: 56px; line-height: 64px; padding-top: calc(50% - 32px); }
+}
+
+/* The dial's depth, from the page's tokens: the ring is a well (shaded under
+   its outer lip, lit along its inner edge, cut edges outside), the frames are
+   lit faces with a short shadow, and the hub holding the readout is raised
+   in the badges' fill. */
+:root { --dial-shade: rgba(0, 0, 0, 0.22); --dial-edge-top: rgba(0, 0, 0, 0.14); --dial-edge-bottom: #ffffff; }
+:root[data-theme="dark"] { --dial-shade: rgba(0, 0, 0, 0.85); --dial-edge-top: rgba(0, 0, 0, 0.8); --dial-edge-bottom: rgba(255, 255, 255, 0.09); }
+.dial-well { filter: none; }
+:root[data-theme="dark"] .dial-well { filter: none; }
+.dial-frame-face { stroke: url(#dial-face); }
+.dial-frames-face { pointer-events: none; }
+.dial-frames { filter: drop-shadow(0 1.5px 1.5px var(--face-drop)); }
+.dial-hub { fill: var(--raised); filter: drop-shadow(0 1px 2px var(--port-drop)) drop-shadow(0 8px 18px color-mix(in oklab, var(--port-drop) 60%, transparent)); }
+.dial-hub-edge { fill: none; stroke: color-mix(in oklab, var(--face-edge) 25%, transparent); stroke-width: 1; clip-path: inset(0 0 55% 0); }
+
+/* Dial frames as round-cornered bars in the timeline frames' material:
+   the signal (red for the freeze) under the same lit face, edge and short
+   shadow, with the face's strengths taken from the theme's tokens. Each
+   pops in, growing from its middle, as the hand passes; a freeze takes as
+   long as it lasted. */
+:root { --face-hi-a: 0.3; --face-lo-a: 0.12; --face-edge-a: 0.55; --face-lo-solid: #000; }
+:root[data-theme="dark"] { --face-hi-a: 0.26; --face-lo-a: 0.24; --face-edge-a: 0.5; }
+.dial-frame { fill: var(--signal); stroke: var(--signal); stroke-linejoin: round; stroke-dasharray: none;
+  transform-box: fill-box; transform-origin: center; animation: dial-pop var(--d) var(--ease-out) var(--t) both; }
+.dial-frame[data-freeze] { fill: var(--bad); stroke: var(--bad); }
+.dial-frame-face { fill: url(#dial-face); stroke: url(#dial-face); }
+@keyframes dial-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+.dial-frames { filter: drop-shadow(0 3px 3px var(--face-drop)); }
+
+/* The dial, reworked: half a second like the timeline, bars at the
+   timeline's size (about 36 by 56 on desktop, the same 2px gaps and 4px
+   corners), a time axis round the outside, the freeze's length on the bar. */
+.hero-dial { width: min(100%, 360px); }
+@media (min-width: 1024px) { .hero-dial { width: clamp(420px, 38vw, 540px); } }
+.dial-tick { stroke: var(--art-line); stroke-width: 1; stroke-linecap: butt; }
+.dial-tick[data-major] { stroke: var(--ink-3); stroke-width: 1.5; }
+.dial-label { font-size: 13px; font-weight: 400; fill: var(--ink-3); letter-spacing: 0; }
+.dial-ms { font-size: 14px; font-weight: 500; fill: #fff; letter-spacing: 0; opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
+.hero-dial[data-done] .dial-ms { opacity: 1; }
+.dial-hand { stroke-width: 2; }
+/* The readout: digits set tight, the unit close beside them. */
+.dial-readout { gap: 3px; letter-spacing: -0.045em; }
+.dial-readout .dial-unit { letter-spacing: 0; }
+/* The bars' mask paints them white (opaque, so overlaps never show). */
+.dial-mask .dial-frame { fill: #fff; stroke: #fff; }
+.dial-face { pointer-events: none; }
+
+/* The hero's refresh grid: faint vertical hairlines at the dial's refresh
+   pitch (36px), strongest round the dial and fading out (eased, a stop every
+   5%, so no banding) well before the copy. Behind everything; the copy and
+   the dial sit on top. */
+.rails .hero { position: relative; isolation: isolate; --grid-x: 50%; --grid-y: 64%; --grid-r: 360px; }
+.rails .hero[data-backdrop="grid"]::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: 0;
+  background: repeating-linear-gradient(to right, var(--hero-grid) 0 1px, transparent 1px var(--grid-pitch, 36px));
+  background-position-x: var(--grid-off, 0px);
+  -webkit-mask-image: radial-gradient(circle var(--grid-r) at var(--grid-x) var(--grid-y), rgba(0,0,0,1.000) 0%, rgba(0,0,0,0.993) 5%, rgba(0,0,0,0.972) 10%, rgba(0,0,0,0.939) 15%, rgba(0,0,0,0.896) 20%, rgba(0,0,0,0.844) 25%, rgba(0,0,0,0.784) 30%, rgba(0,0,0,0.718) 35%, rgba(0,0,0,0.648) 40%, rgba(0,0,0,0.575) 45%, rgba(0,0,0,0.500) 50%, rgba(0,0,0,0.425) 55%, rgba(0,0,0,0.352) 60%, rgba(0,0,0,0.282) 65%, rgba(0,0,0,0.216) 70%, rgba(0,0,0,0.156) 75%, rgba(0,0,0,0.104) 80%, rgba(0,0,0,0.061) 85%, rgba(0,0,0,0.028) 90%, rgba(0,0,0,0.007) 95%, rgba(0,0,0,0.000) 100%); mask-image: radial-gradient(circle var(--grid-r) at var(--grid-x) var(--grid-y), rgba(0,0,0,1.000) 0%, rgba(0,0,0,0.993) 5%, rgba(0,0,0,0.972) 10%, rgba(0,0,0,0.939) 15%, rgba(0,0,0,0.896) 20%, rgba(0,0,0,0.844) 25%, rgba(0,0,0,0.784) 30%, rgba(0,0,0,0.718) 35%, rgba(0,0,0,0.648) 40%, rgba(0,0,0,0.575) 45%, rgba(0,0,0,0.500) 50%, rgba(0,0,0,0.425) 55%, rgba(0,0,0,0.352) 60%, rgba(0,0,0,0.282) 65%, rgba(0,0,0,0.216) 70%, rgba(0,0,0,0.156) 75%, rgba(0,0,0,0.104) 80%, rgba(0,0,0,0.061) 85%, rgba(0,0,0,0.028) 90%, rgba(0,0,0,0.007) 95%, rgba(0,0,0,0.000) 100%);
+}
+:root { --hero-grid: rgba(0, 0, 0, 0.07); }
+:root[data-theme="dark"] { --hero-grid: rgba(255, 255, 255, 0.06); }
+@media (min-width: 1024px) {
+  .rails .hero { --grid-r: 460px; --grid-x: 75%; --grid-y: 50%; }
+}
+
+/* The hero's "glow" backdrop: a pool of light behind the dial, like a lit
+   spot on a bench, a few steps off the page and fading out (eased, a stop
+   every 5%) well before the copy; in dark mode a faint grain over it so its
+   few dark shades never band. With it, the dial's axis echoes outward as
+   hairline rings, each fainter, vanishing into the page. */
+:root { --glow-rgb: 0 0 0; --glow-a: 0.035; }
+:root[data-theme="dark"] { --glow-rgb: 255 255 255; --glow-a: 0.06; }
+.rails .hero[data-backdrop="glow"]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle var(--grid-r) at var(--grid-x) var(--grid-y), rgb(var(--glow-rgb) / calc(var(--glow-a) * 1.000)) 0%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.993)) 5%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.972)) 10%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.939)) 15%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.896)) 20%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.844)) 25%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.784)) 30%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.718)) 35%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.648)) 40%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.575)) 45%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.500)) 50%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.425)) 55%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.352)) 60%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.282)) 65%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.216)) 70%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.156)) 75%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.104)) 80%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.061)) 85%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.028)) 90%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.007)) 95%, rgb(var(--glow-rgb) / calc(var(--glow-a) * 0.000)) 100%);
+}
+:root[data-theme="dark"] .rails .hero[data-backdrop="glow"]::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(circle var(--grid-r) at var(--grid-x) var(--grid-y), #000 40%, transparent 100%);
+  mask-image: radial-gradient(circle var(--grid-r) at var(--grid-x) var(--grid-y), #000 40%, transparent 100%);
+}
+.dial-echo { display: none; fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.hero[data-backdrop="glow"] .dial-echo { display: inline; }
+.dial-echo [data-i="0"] { opacity: 0.22; }
+.dial-echo [data-i="1"] { opacity: 0.12; }
+.dial-echo [data-i="2"] { opacity: 0.05; }
+/* Stacked (under 1024px) the copy sits right above the dial, so only the
+   innermost echo ring shows; the outer two would run behind the buttons. */
+@media (max-width: 1023px) { .dial-echo [data-i="1"], .dial-echo [data-i="2"] { display: none; } }
+/* Echo rings: plain hairlines; their zero ticks a touch firmer, so the
+   line between them reads as the dial's zero axis carried outward. */
+.dial-echo path { fill: none; }
+.dial-echo-zero { stroke-width: 1.5; }
+/* Dark mode's pool of light, quieter. */
+:root[data-theme="dark"] { --glow-a: 0.035; }
+
+/* The hub's two-row display: the frame rate large with its unit close
+   beside it, and beneath, "Longest" in gray with the freeze's length in the
+   freeze's red. The second row rises in once the hand is round. */
+.dial-readout { flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-top: 0; letter-spacing: 0; }
+.dial-rate { display: flex; align-items: baseline; gap: 3px; font-size: 48px; line-height: 52px; font-weight: 400; letter-spacing: -0.045em; color: var(--ink); }
+.dial-rate .dial-unit { font-size: 17px; letter-spacing: 0; color: var(--ink-3); }
+.dial-longest { display: flex; align-items: baseline; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 450; color: var(--ink-3); letter-spacing: 0; }
+.dial-longest-value { color: var(--bad); font-weight: 500; }
+.hero-dial:not([data-done]) .dial-readout > .dial-longest { opacity: 0; transform: translateY(6px); }
+.dial-readout > .dial-longest { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.hero-dial:not([data-done]) .dial-rate > * { opacity: 0; }
+@media (min-width: 1024px) {
+  .dial-rate { font-size: 56px; line-height: 60px; }
+  .dial-longest { font-size: 15px; }
+}
+
+/* The longest frame, as a tag in the freeze bar's material: the red under
+   the frames' lit face, white text and icon, a short shadow. */
+.dial-longest {
+  height: 28px; padding: 0 10px 0 8px; gap: 6px; border-radius: 4px; align-items: center;
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--bad);
+  box-shadow: inset 0 1px 0 var(--face-edge), 0 2px 4px -1px var(--face-drop);
+  color: #fff; font-size: 14px; line-height: 1; font-weight: 500;
+}
+.dial-longest svg { color: #fff; }
+@media (min-width: 1024px) { .dial-longest { height: 32px; padding: 0 12px 0 10px; font-size: 15px; } }
+/* The tag's icon keeps its own size (the dial's drawing rule sizes every svg
+   in the figure to fill it), and the tag stays on one line. */
+.hero-dial .dial-longest { display: inline-flex; white-space: nowrap; }
+.hero-dial .dial-longest svg { width: 14px; height: 14px; flex: none; overflow: visible; }
+@media (min-width: 1024px) { .hero-dial .dial-longest svg { width: 16px; height: 16px; } }
+
+/* The frame rate in a display window: a sunk well set into the hub (the
+   tracks' material: fill, a shade under the top lip, a lit bottom edge),
+   the digits large and light inside it, the unit a small label in the
+   window's top right corner. */
+.dial-rate {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: 72px; min-width: 132px; padding: 0 22px 0 18px; border-radius: 6px;
+  background: linear-gradient(to bottom, var(--recess), var(--well-end));
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), var(--well-out);
+  font-size: 52px; line-height: 1; font-weight: 300; letter-spacing: -0.04em; color: var(--ink);
+}
+.dial-rate .dial-unit { position: absolute; top: 9px; right: 9px; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
+.dial-readout { gap: 10px; }
+@media (min-width: 1024px) {
+  .dial-rate { height: 84px; min-width: 156px; font-size: 62px; padding: 0 26px 0 22px; }
+  .dial-rate .dial-unit { font-size: 12px; top: 10px; right: 10px; }
+}
+
+/* fps centered under the digits, inside the window; the window a column. */
+.dial-rate { flex-direction: column; gap: 2px; height: 92px; min-width: 132px; padding: 0 20px; }
+.dial-rate .dial-unit { position: static; font-size: 12px; line-height: 14px; }
+@media (min-width: 1024px) { .dial-rate { height: 108px; min-width: 156px; padding: 0 24px; } .dial-rate .dial-unit { font-size: 13px; line-height: 16px; } }
+/* The longest-frame tag outside the ring, centered on its point beside the
+   freeze; it rises in once the hand is round. */
+.hero-dial .dial-longest { position: absolute; transform: translate(-50%, -50%); }
+.hero-dial:not([data-done]) .dial-longest { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); }
+.hero-dial .dial-longest { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+
+/* The freeze's length set into the bar: white along its curve, a touch of
+   letter spacing so the curve doesn't crowd it, and a faint shade under the
+   letters so it sits in the lit face rather than on it. It appears once the
+   hand is round. */
+.dial-ms { font-size: 15px; font-weight: 500; letter-spacing: 0.02em; fill: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22); }
+@media (max-width: 1023px) { .dial-ms { font-size: 16px; } }
+.dial-ms { letter-spacing: -0.01em; }
+/* The freeze's length engraved into the bar rather than printed on it: the
+   letters a deeper red, cut into the lit face, their lower lip catching the
+   light (the groove's language, lit from above). */
+.dial-ms { fill: color-mix(in oklab, var(--bad), #000 42%); font-weight: 600; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28), 0 -1px 0 rgba(0, 0, 0, 0.18); }
+/* The freeze's length in white at 85%, so the bar's red tints the letters
+   and they sit in it; no engraving, a faint soft shade only. */
+.dial-ms { fill: #fff; fill-opacity: 0.85; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.dial-ms { fill-opacity: 0.75; }
+
+/* Hero, the stall (HeroStall.tsx): copy on top (title left, lede and
+   actions right on desktop), then one wide row of frames in the timeline's
+   material, recorded live by a head that sweeps it; one frame stalls, its
+   bar stretching under the head while its counter ticks up to 83 ms. The
+   glow sits behind the row. */
+.rails .hero[data-visual="stall"] { --grid-x: 50%; --grid-y: 72%; }
+.hero-stall { width: 100%; }
+@media (min-width: 1024px) {
+  .rails .hero[data-visual="stall"] { display: flex; flex-direction: column; justify-content: center; gap: 72px; --grid-y: 68%; }
+  .rails .hero[data-visual="stall"] .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: end; gap: 48px; }
+  .rails .hero[data-visual="stall"] .hero-side { align-items: flex-start; }
+}
+@media (max-width: 1023px) { .rails .hero[data-visual="stall"] .hero-tl { --lane-h: 112px; } }
+/* The record head: an ink hairline at the row's leading edge, sweeping it
+   at the recording's pace, then leaving. Frames record in behind it. */
+.stall-head {
+  position: absolute; top: -6px; bottom: -6px; left: 0; width: 2px; margin-left: -1px; border-radius: 1px;
+  background: var(--ink); opacity: 0; pointer-events: none;
+  animation: stall-sweep var(--total) linear var(--start) both, stall-head-out var(--dur-base) var(--ease-out) calc(var(--start) + var(--total)) forwards;
+}
+@keyframes stall-sweep { from { left: 0; opacity: 1; } to { left: 100%; opacity: 1; } }
+@keyframes stall-head-out { from { left: 100%; opacity: 1; } to { left: 100%; opacity: 0; } }
+/* The counter inside the freeze, ticking up as it stalls. */
+.stall-ms { font-size: 14px; font-weight: 500; }
+@media (min-width: 1024px) { .rails .stall-ms { font-size: 15px; } }
+html[data-still] .stall-head { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .stall-head { animation: none; opacity: 0; } }
+/* The copy spans the row's full width, so the title starts on the row's
+   left edge and the lede and actions end on its right. */
+@media (min-width: 1024px) {
+  .rails .hero[data-visual="stall"] .hero-copy { align-self: stretch; grid-template-columns: minmax(0, 1fr) auto; }
+  .rails .hero[data-visual="stall"] .lede { max-width: 26em; }
+}
+/* With the stall, the grid is centered on the row and spreads wide, so
+   the row's refresh lanes run up and down the hero, fading out. */
+.rails .hero[data-visual="stall"][data-backdrop="grid"] { --grid-r: 420px; }
+@media (min-width: 1024px) { .rails .hero[data-visual="stall"][data-backdrop="grid"] { --grid-r: 640px; --grid-y: 62%; } }
+
+/* The hero's "bay" backdrop: the whole hero is a full-bleed recessed panel,
+   an instrument's face. A flat tone a step off the page, edge to edge, with
+   a dark upper lip where it drops below the top bar and a lit lower edge
+   where the page resumes. Inside it the row's track takes the page's own
+   fill, as tracks do on the recessed panels below, so it still reads sunk. */
+:root { --bay: var(--recess); --bay-lip: rgba(0, 0, 0, 0.1); --bay-catch: #ffffff; }
+:root[data-theme="dark"] { --bay: #121211; --bay-lip: rgba(0, 0, 0, 0.7); --bay-catch: rgba(255, 255, 255, 0.07); }
+.rails .hero[data-backdrop="bay"]::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw;
+  background: var(--bay);
+  box-shadow: inset 0 8px 12px -8px var(--bay-lip), inset 0 1px 0 var(--bay-lip), inset 0 -1px 0 var(--bay-catch);
+}
+.rails .hero[data-backdrop="bay"] .tl-track { background: linear-gradient(to bottom, var(--paper), color-mix(in oklab, var(--paper), var(--well-end) 35%)); }
+
+/* Phosphor persistence (the hero's "phosphor" backdrop): each frame's
+   afterglow hangs below the row as a soft streak in its own color, flaring
+   as the head draws the frame and decaying to a faint trace; the freeze's
+   is longer and stays strongest. Eased with a stop every 5%, softened by a
+   blur so it reads as light, not a shape. */
+.stall-glow {
+  position: absolute; top: calc(100% + var(--pad) + 6px); height: var(--glow-h, 140px); pointer-events: none;
+  left: calc(100% * var(--at) / var(--slots) + 1px); width: calc(100% * var(--n) / var(--slots) - 2px);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--signal) 100.0%, transparent) 0%, color-mix(in oklab, var(--signal) 94.8%, transparent) 5%, color-mix(in oklab, var(--signal) 89.1%, transparent) 10%, color-mix(in oklab, var(--signal) 83.1%, transparent) 15%, color-mix(in oklab, var(--signal) 76.8%, transparent) 20%, color-mix(in oklab, var(--signal) 70.3%, transparent) 25%, color-mix(in oklab, var(--signal) 63.7%, transparent) 30%, color-mix(in oklab, var(--signal) 57.0%, transparent) 35%, color-mix(in oklab, var(--signal) 50.4%, transparent) 40%, color-mix(in oklab, var(--signal) 43.9%, transparent) 45%, color-mix(in oklab, var(--signal) 37.5%, transparent) 50%, color-mix(in oklab, var(--signal) 31.4%, transparent) 55%, color-mix(in oklab, var(--signal) 25.6%, transparent) 60%, color-mix(in oklab, var(--signal) 20.2%, transparent) 65%, color-mix(in oklab, var(--signal) 15.3%, transparent) 70%, color-mix(in oklab, var(--signal) 10.9%, transparent) 75%, color-mix(in oklab, var(--signal) 7.2%, transparent) 80%, color-mix(in oklab, var(--signal) 4.2%, transparent) 85%, color-mix(in oklab, var(--signal) 1.9%, transparent) 90%, color-mix(in oklab, var(--signal) 0.5%, transparent) 95%, color-mix(in oklab, var(--signal) 0.0%, transparent) 100%);
+  filter: blur(3px); opacity: var(--glow-rest);
+  animation: phosphor var(--glow-decay, 1800ms) var(--ease-out) var(--t) both;
+  --glow-rest: 0.14;
+}
+@supports (width: round(down, 1px, 1px)) {
+  .stall-glow { left: calc(var(--at) * var(--unit) + 1px); width: calc(var(--n) * var(--unit) - 2px); }
+}
+.stall-glow[data-tier="freeze"] {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--bad) 100.0%, transparent) 0%, color-mix(in oklab, var(--bad) 94.8%, transparent) 5%, color-mix(in oklab, var(--bad) 89.1%, transparent) 10%, color-mix(in oklab, var(--bad) 83.1%, transparent) 15%, color-mix(in oklab, var(--bad) 76.8%, transparent) 20%, color-mix(in oklab, var(--bad) 70.3%, transparent) 25%, color-mix(in oklab, var(--bad) 63.7%, transparent) 30%, color-mix(in oklab, var(--bad) 57.0%, transparent) 35%, color-mix(in oklab, var(--bad) 50.4%, transparent) 40%, color-mix(in oklab, var(--bad) 43.9%, transparent) 45%, color-mix(in oklab, var(--bad) 37.5%, transparent) 50%, color-mix(in oklab, var(--bad) 31.4%, transparent) 55%, color-mix(in oklab, var(--bad) 25.6%, transparent) 60%, color-mix(in oklab, var(--bad) 20.2%, transparent) 65%, color-mix(in oklab, var(--bad) 15.3%, transparent) 70%, color-mix(in oklab, var(--bad) 10.9%, transparent) 75%, color-mix(in oklab, var(--bad) 7.2%, transparent) 80%, color-mix(in oklab, var(--bad) 4.2%, transparent) 85%, color-mix(in oklab, var(--bad) 1.9%, transparent) 90%, color-mix(in oklab, var(--bad) 0.5%, transparent) 95%, color-mix(in oklab, var(--bad) 0.0%, transparent) 100%);
+  --glow-h: 240px; --glow-rest: 0.6; --glow-decay: 4200ms;
+}
+:root:not([data-theme="dark"]) .stall-glow { --glow-rest: 0.08; }
+:root:not([data-theme="dark"]) .stall-glow[data-tier="freeze"] { --glow-rest: 0.32; }
+@keyframes phosphor { 0% { opacity: 0; } 6% { opacity: 1; } 100% { opacity: var(--glow-rest); } }
+@media (max-width: 1023px) {
+  .stall-glow { --glow-h: 90px; }
+  .stall-glow[data-tier="freeze"] { --glow-h: 150px; }
+}
+html[data-still] .stall-glow { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .stall-glow { animation: none; } }
+.hero:not([data-backdrop="phosphor"]) .stall-glow { display: none; }
+/* Light mode: on white, light can't glow, so the afterglow reads as colored
+   light falling on the surface: shorter, crisper, multiplied (so it stays a
+   true green and red, not pastel), firmer near the bars. */
+:root:not([data-theme="dark"]) .stall-glow { mix-blend-mode: multiply; filter: blur(1.5px); --glow-h: 96px; --glow-rest: 0.16; }
+:root:not([data-theme="dark"]) .stall-glow[data-tier="freeze"] { --glow-h: 168px; --glow-rest: 0.5; }
+@media (max-width: 1023px) {
+  :root:not([data-theme="dark"]) .stall-glow { --glow-h: 64px; }
+  :root:not([data-theme="dark"]) .stall-glow[data-tier="freeze"] { --glow-h: 112px; }
+}
+
+/* Run a test, reworked (Console.tsx). One panel, two states; no columns. */
+.rails .console[data-mode] { display: block; max-width: 920px; margin: 0 auto; }
+.rails .console[data-mode] > * + * { box-shadow: none; }
+
+/* The guide: step tabs across the top (socket numbers like How it works,
+   a check once done), the current step's body, Back and Next at the foot. */
+.guide { padding: 20px; display: flex; flex-direction: column; gap: 24px; }
+.guide-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.guide-steps button {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 6px; text-align: left;
+  color: var(--ink-3); font-size: 14px; line-height: 20px; font-weight: 450;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.guide-steps button:hover { color: var(--ink); }
+.guide-steps button[aria-selected="true"] { color: var(--ink); background: var(--recess); box-shadow: var(--well); }
+.guide-num {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1; font-weight: 500; color: var(--ink-3);
+  background: var(--raised); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent);
+  font-variant-numeric: proportional-nums;
+}
+.guide-steps [aria-selected="true"] .guide-num { color: var(--ink); }
+.guide-steps [data-done] .guide-num { color: var(--signal); }
+.guide-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-body { display: flex; flex-direction: column; gap: 16px; min-height: 180px; animation: rise var(--dur-slow) var(--ease-out) both; }
+.guide-lede { font-size: 15px; line-height: 24px; color: var(--ink-2); max-width: 38em; }
+.guide-code { font: 500 13px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink); padding: 2px 6px; border-radius: 4px; background: var(--recess); }
+.guide-import { align-self: flex-start; height: 24px; font-size: 13px; line-height: 1; font-weight: 450; color: var(--ink-3); transition: color var(--dur-fast) var(--ease-out); }
+.guide-import:hover { color: var(--ink); }
+.guide .crun-empty { margin-top: 0; }
+.guide-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.guide-foot:empty { display: none; }
+.guide .test-link { margin-top: 12px; }
+@media (max-width: 759px) {
+  /* Phones: the step titles shorten to their numbers, except the current. */
+  .guide { padding: 16px; }
+  .guide-steps { grid-template-columns: auto auto 1fr; }
+  /* Hidden from sight, still named for screen readers. */
+  .guide-steps button:not([aria-selected="true"]) .guide-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .guide-steps button:not([aria-selected="true"]) { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .guide-body { animation: none; } }
+
+/* Returning: New run on top (a label with the setup link beside it, the
+   page field under), then the runs. */
+.newrun { padding: 20px 20px 0; }
+.newrun-head { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin-bottom: 8px; }
+.newrun-head .field-label { margin: 0; }
+.newrun-head .setup-more { margin-top: 0; }
+.newrun-setup { flex-basis: 100%; }
+.newrun-head { flex-wrap: wrap; }
+.rails .console[data-mode="runs"] .console-runs { padding: 24px 20px 20px; }
+@media (min-width: 1024px) {
+  .guide { padding: 24px; gap: 28px; }
+  .rails .guide-steps button { font-size: 15px; }
+  .rails .guide-lede { font-size: 17px; line-height: 28px; }
+  .newrun { padding: 24px 24px 0; }
+  .rails .console[data-mode="runs"] .console-runs { padding: 28px 24px 24px; }
+}
+
+/* Install steps (Install.tsx): two labeled parts, each a sunk code well in
+   the tracks' material with its copy badge set into the top right corner
+   (inset as far from the right as from the top). The package manager is a
+   small sunk switch beside the first label, its choice a badge. */
+.install { display: flex; flex-direction: column; gap: 20px; }
+.install-part { display: flex; flex-direction: column; gap: 8px; }
+.install-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.install-file { font: 500 12px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink-2); }
+.pm-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--recess); box-shadow: var(--well); }
+.pm-switch button {
+  height: 24px; padding: 0 8px; border-radius: 4px; display: flex; align-items: center;
+  font: 500 12px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink-3);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.pm-switch button:hover { color: var(--ink); }
+.pm-switch button[aria-checked="true"] { color: var(--ink); background: var(--raised); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); }
+.code-well {
+  position: relative; border-radius: 6px; padding: 12px 52px 12px 14px;
+  background: linear-gradient(to bottom, var(--recess), var(--well-end));
+  box-shadow: inset 0 3px 4px -2px var(--well-lip), inset 0 -1px 0 var(--well-catch), var(--well-out);
+}
+.code-well pre { margin: 0; overflow-x: auto; }
+.code-well code { display: block; font: 400 13px/24px ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink); white-space: pre; }
+.code-well .line { display: block; }
+.code-well .tok-prompt { margin-right: 8px; vertical-align: -1px; color: var(--ink-3); }
+/* The copy badge: 28px, centered on the first line (12px padding + 24px line
+   = first line's middle at 24px; a 28px badge sits 10px from the top), and
+   inset as far from the right. */
+.well-copy {
+  position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 4px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3);
+  background: var(--raised); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.well-copy:hover { color: var(--ink); }
+.well-copy .copy-swap { margin: 0; }
+/* Its tooltip sits to the left, in the well's own row. */
+.well-copy[data-tip]::after { left: auto; bottom: auto; right: calc(100% + 8px); top: 50%; transform: translate(4px, -50%); }
+.well-copy[data-tip]:hover::after, .well-copy[data-tip]:focus-visible::after { transform: translate(0, -50%); }
+@media (min-width: 1024px) {
+  .rails .install-label { font-size: 14px; }
+  .rails .code-well code { font-size: 14px; }
+}
+/* Phones: a long line wraps at its spaces rather than hiding under the copy
+   badge or scrolling sideways. */
+@media (max-width: 759px) { .code-well code { white-space: pre-wrap; } }
+/* Dark mode: fields and code wells are read and typed into, so they take a
+   much lighter well than the tracks: a soft 1px lip, a faint lit bottom
+   edge, a quiet ring, and a fill a step above the page. */
+:root[data-theme="dark"] :is(.rails .field, .cmd-box, .code-well) {
+  background: #1b1b1a;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .rails .field:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+:root[data-theme="dark"] .console .field, :root[data-theme="dark"] .console .cmd-box { background: #1b1b1a; }
+
+/* Where Get started lands: room above the console when scrolled to, and an
+   outline the flash fades out. */
+.rails .console { scroll-margin-top: 32px; outline: 2px solid transparent; outline-offset: 6px; }
+
+/* The setup sheet (phones): rises from the bottom over a veil, the guide
+   inside it, a grip to drag it down and a close button. Raised, so it gets
+   a firm top edge and a real shadow. */
+.sheet-layer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet-veil { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); animation: sheet-veil var(--dur-base) var(--ease-out) both; }
+.sheet {
+  position: relative; max-height: 88svh; display: flex; flex-direction: column; border-radius: 12px 12px 0 0;
+  background: var(--raised); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 25%, transparent), 0 -12px 32px -8px rgba(0, 0, 0, 0.35);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sheet-up var(--dur-slow) var(--ease-out) both; transition: transform var(--dur-base) var(--ease-out);
+}
+.sheet-layer[data-leaving] .sheet { animation: sheet-down var(--dur-base) var(--ease-in-out) both; }
+.sheet-layer[data-leaving] .sheet-veil { animation: sheet-veil var(--dur-base) var(--ease-in-out) reverse both; }
+.sheet-grip { flex: none; height: 24px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
+.sheet-grip span { width: 36px; height: 4px; border-radius: 2px; background: var(--ring-firm); }
+.sheet-close { position: absolute; top: 12px; right: 12px; }
+.sheet-body { overflow-y: auto; overscroll-behavior: contain; }
+.sheet .guide { padding: 4px 16px 24px; }
+.sheet .guide-steps { padding-right: 40px; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes sheet-veil { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet-veil { animation: none !important; } }
+/* Phones: the hero heading a step larger (33 to 36px across 320 to 390). */
+@media (max-width: 759px) { .rails { --fs-title: clamp(32px, 22px + 3.6vw, 38px); } }
+
+/* Docs, realigned with the home page (Docs.tsx). */
+/* No rules between sections or beside the list; space and type divide. */
+.doc-section, .doc-frame .doc-section { box-shadow: none; }
+@media (min-width: 900px) { .doc-frame { background: none; } }
+
+/* The section list as a signal rail: a groove down the left (the signal
+   line's material: rim, floor, lit lip) with a socket per section. The
+   groove is lit down to the current section, whose socket seats a disc;
+   sections already passed keep a quieter disc. */
+.doc-nav { position: relative; margin: 0; padding-left: 26px; gap: 4px; }
+.doc-nav::before, .doc-nav::after {
+  content: ""; position: absolute; left: 7px; top: 16px; width: 6px; pointer-events: none;
+}
+.doc-nav::before {
+  bottom: 16px;
+  background: linear-gradient(to right, var(--groove-rim) 0 2px, var(--groove) 2px 4px, var(--groove-catch) 4px 5px, var(--groove-rim) 5px 6px);
+}
+.doc-nav::after {
+  height: max(0px, calc(var(--fill, 0px) - 16px)); left: 9px; width: 2px; border-radius: 1px; background: var(--ink-3);
+  transition: height var(--dur-slow) var(--ease-out);
+}
+.doc-nav a { position: relative; padding: 0 8px; margin-left: -8px; border-radius: 6px; }
+.doc-nav a:hover { background: none; }
+.doc-nav a::before, .doc-nav a::after { content: ""; position: absolute; top: 50%; border-radius: 50%; pointer-events: none; }
+/* The socket: a small round well on the groove. */
+.doc-nav a::before {
+  left: -26px; width: 18px; height: 18px; margin-top: -9px; z-index: 1;
+  background: var(--recess); box-shadow: inset 0 0 2px var(--well-lip), inset 0 0 0 1px var(--well-ring), 0 0 0 3px var(--paper);
+}
+/* The disc it seats: raised, in the badges' fill. */
+.doc-nav a::after {
+  left: -21px; width: 8px; height: 8px; margin-top: -4px; z-index: 2;
+  background: var(--raised); box-shadow: 0 0 0 0.5px var(--face-drop), inset 0 1px 0 color-mix(in oklab, var(--face-edge) 25%, transparent);
+  opacity: 0; transform: scale(0.4); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.doc-nav a[data-past]::after { opacity: 0.55; transform: scale(0.75); }
+.doc-nav a[aria-current]::after { opacity: 1; transform: none; left: -22px; width: 10px; height: 10px; margin-top: -5px; background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .doc-nav::after, .doc-nav a::after { transition: none; } }
+
+/* Cards: borderless raised panels, as the example cards; an icon sits in a
+   small sunk well. */
+.doc-card, .doc-term {
+  background: color-mix(in oklab, var(--paper), var(--raised) 45%); box-shadow: var(--lift);
+}
+:root:not([data-theme="dark"]) .doc-card, :root:not([data-theme="dark"]) .doc-term { background: var(--raised); }
+.doc-card-icon { background: var(--recess); box-shadow: var(--well); color: var(--ink-2); }
+.doc-card-title, .doc-term-title, .doc-h3, .doc-contains-title { font-weight: 500; }
+.doc-h2 { font-weight: 500; }
+/* A card's picture: a frame track inset in a sunk well, 8px from the edges. */
+.doc-card[data-visual] { padding: 0 0 16px; }
+.doc-card[data-visual] > .doc-tl, .doc-term > .doc-tl, .doc-term > .causes { margin: 8px 8px 0; }
+.doc-term { padding: 0 0 16px; }
+.doc-term > :not(.doc-tl, .causes) { margin-left: 16px; margin-right: 16px; }
+
+/* Frame tracks in the docs: the timeline's material and depth. */
+.doc-tl { display: block; container-type: inline-size; --pad: 8px; --lane-h: 56px; }
+.doc-tl .tl-track { display: block; background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); }
+.doc-tl .tl-lane { display: block; }
+@supports (width: round(down, 1px, 1px)) {
+  .doc-tl .tl-track {
+    --inner: calc(100cqw - 2 * var(--pad));
+    --unit: round(down, calc(var(--inner) / var(--slots)), var(--px));
+    --w: calc(var(--unit) * var(--slots));
+    --off: round(down, calc((var(--inner) - var(--w)) / 2), var(--px));
+  }
+}
+.doc-tl .tl-frame::before { --fill: var(--signal); }
+.doc-tl .tl-frame[data-tier="late"]::before { --fill: var(--warn); }
+.doc-tl .tl-frame[data-tier="freeze"]::before { --fill: var(--bad); }
+.doc-tl .tl-frame::before {
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--fill);
+  box-shadow: inset 0 1px 0 var(--face-edge), inset 0 -3px 6px -2px var(--face-base), 0 3px 6px -2px var(--face-drop);
+}
+.doc-term .doc-tl { --lane-h: 96px; }
+
+/* The causes: ringless badges in a sunk well. */
+.causes { height: auto; min-height: 112px; background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); border-radius: 6px; }
+.causes .cause, .causes span { background: var(--raised); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); color: var(--ink); }
+
+/* The report's tiles: a sunk well, the selected tile a raised badge. */
+.specimen { background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); }
+.specimen-tile[data-selected] { background: var(--raised); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); }
+.specimen-value { font-weight: 500; }
+
+/* Code: sunk wells, as the install steps; inline code a small recess chip. */
+.doc-code { background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); padding: 12px 14px; }
+:root[data-theme="dark"] .doc-code { background: #1b1b1a; box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+
+/* Options: each option its own well, its name in ink, its type quiet, its
+   default named; no table rules. */
+.props { display: flex; flex-direction: column; gap: 8px; box-shadow: none; overflow: visible; border-radius: 0; }
+.props-head { display: none; }
+.props-row { border-radius: 6px; padding: 12px 14px; background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); grid-template-columns: auto auto minmax(0, 1fr); column-gap: 12px; }
+:root[data-theme="dark"] .props-row { background: #161615; box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.props-row + .props-row { box-shadow: var(--well); }
+:root[data-theme="dark"] .props-row + .props-row { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.doc-body .props-row > code:first-child { font-weight: 500; }
+.doc-body .props-default, .props-plain { justify-self: end; font-size: 12px; color: var(--ink-3); }
+.props-default::before, .props-plain::before { content: "Default "; font-family: Inter, system-ui, sans-serif; color: var(--ink-3); }
+
+/* Privacy: the link in a well; the address a neutral badge, not solid. */
+.cipher { background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); }
+.cipher-host { background: var(--raised); color: var(--ink); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); }
+.cipher-hash { background: var(--raised); box-shadow: 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); }
+.cipher-data { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring); }
+.doc-tag { background: var(--raised); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), 0 1px 2px color-mix(in oklab, var(--face-drop) 70%, transparent); color: var(--ink); }
+
+/* Get started: the home page's guide, standing on its own. */
+.doc-guide { max-width: none; margin: 24px 0 0; }
+.doc-frame .doc-section > .doc-guide { max-width: none; }
+/* Rail items grow with their label when it wraps; the socket stays on the
+   first line. */
+.doc-nav a { height: auto; min-height: 32px; padding-top: 6px; padding-bottom: 6px; line-height: 20px; align-items: flex-start; }
+.doc-nav a::before { top: 7px; margin-top: 0; }
+.doc-nav a::after { top: 12px; margin-top: 0; }
+.doc-nav a[aria-current]::after { top: 11px; margin-top: 0; }
+
+/* Docs, reference first (Docs.tsx). One reading column for text (680px);
+   pictures, cards and text beside its code take the full width, all on one
+   left edge. */
+.doc-frame .doc-head > *, .doc-frame .doc-section > * { max-width: 680px; }
+.doc-frame .doc-section > :is(.doc-cards, .specimen-wrap, .cipher, .doc-pair, .doc-guide, .doc-tips, figure) { max-width: none; }
+.doc-body > section > * + * { margin-top: 20px; }
+.doc-body > section > .doc-h3 { margin-top: 40px; }
+
+/* Headings link: a copy-link badge beside each, shown on hover or focus
+   (always, quietly, where there's no hover). */
+.doc-h2-row { display: flex; align-items: center; gap: 8px; }
+.doc-anchor {
+  width: 28px; height: 28px; padding: 0; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3);
+  opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.doc-anchor .copy-swap { margin: 0; }
+.doc-h2-row:hover .doc-anchor, .dx-h2-row:hover .doc-anchor, .doc-anchor:focus-visible, .doc-anchor[data-done] { opacity: 1; }
+.doc-anchor:hover { color: var(--ink); }
+@media (hover: none) { .doc-anchor { opacity: 0.6; } }
+
+/* Text beside its code: two columns from 1200px, the code staying in view
+   while its text scrolls; stacked below that. */
+.doc-pair { display: grid; gap: 16px; }
+.doc-pair-text > * + * { margin-top: 12px; }
+.doc-pair-text > .doc-h3 + * { margin-top: 12px; }
+@media (min-width: 1200px) {
+  .doc-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .doc-pair-code { position: sticky; top: 24px; }
+}
+.doc-code-well code { white-space: pre; }
+.doc-pair-code .code-well pre { overflow-x: auto; }
+
+/* Folds: detail one tap away, a quiet text toggle with a chevron. */
+.doc-fold-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; font-size: 15px; line-height: 1; font-weight: 450; color: var(--ink-2);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.doc-fold-btn:hover { color: var(--ink); }
+.doc-fold-btn svg { color: var(--ink-3); transition: transform var(--dur-slow) var(--ease-out); }
+.doc-fold-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.doc-fold-body { padding-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.doc-body > section > .doc-fold { margin-top: 12px; }
+
+/* Options: name, type and default on one line, what it does beneath. */
+.doc-options { display: flex; flex-direction: column; gap: 20px; }
+.doc-option dt { display: flex; align-items: baseline; gap: 10px; }
+.doc-body .doc-option-name { padding: 0; background: none; font-size: 14px; font-weight: 600; }
+.doc-option-type { font-size: 13px; color: var(--ink-3); }
+.doc-option-def { margin-left: auto; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.doc-option dd { margin: 4px 0 0; font-size: 14px; line-height: 22px; color: var(--ink-2); }
+
+/* The switches in the address: the key, what it does. */
+.doc-switches { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; align-items: baseline; }
+.doc-switches > div { display: contents; }
+.doc-switches dd { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink-2); }
+
+/* What each browser reports: a sunk well of rows, a check where reported. */
+.doc-matrix { border-radius: 6px; padding: 4px 16px; background: linear-gradient(to bottom, var(--recess), var(--well-end)); box-shadow: var(--well); }
+:root[data-theme="dark"] .doc-matrix { background: #161615; box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.doc-matrix-row { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); align-items: center; min-height: 40px; font-size: 14px; line-height: 20px; color: var(--ink); }
+.doc-matrix-row > :not(:first-child) { text-align: center; display: flex; justify-content: center; }
+.doc-matrix-head { min-height: 36px; font-size: 13px; color: var(--ink-3); }
+.doc-matrix [role="cell"] { font-size: 12px; color: var(--ink-3); }
+.doc-matrix [role="cell"][data-yes] { color: var(--good); }
+.doc-body p.doc-note { font-size: 14px; line-height: 22px; color: var(--ink-3); margin-top: 12px; }
+
+/* Passes: two by two, so each card's line has room. */
+@media (min-width: 760px) { .doc-frame .doc-cards.doc-cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Tips: a two-column list, each an icon in a small well beside its line. */
+.doc-tips { list-style: none; display: grid; gap: 20px 32px; }
+@media (min-width: 760px) { .doc-tips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.doc-tips li { display: flex; align-items: flex-start; gap: 14px; font-size: 15px; line-height: 24px; color: var(--ink-2); }
+.doc-tips .doc-card-icon { flex: none; width: 32px; height: 32px; }
+.doc-tips strong { color: var(--ink); font-weight: 500; }
+@media (min-width: 1024px) { .rails .doc-switches dd, .rails .doc-tips li { font-size: 15px; } }
+@media (min-width: 760px) { .doc-frame .doc-cards.doc-cards-2:has(> :last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The pair's column never grows to fit its code: the code scrolls inside its
+   well instead. */
+.doc-pair { grid-template-columns: minmax(0, 1fr); }
+.doc-pair-code, .doc-pair-text { min-width: 0; }
+@media (max-width: 759px) {
+  .doc-option dt { flex-wrap: wrap; }
+  .doc-option-def { margin-left: 0; }
+  .doc-switches { grid-template-columns: max-content minmax(0, 1fr); }
+}
+@media (min-width: 1200px) { .doc-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* In the narrow code column, long lines wrap rather than hide. */
+.doc-pair-code .code-well code { white-space: pre-wrap; }
+
+/* Docs, the conventional layout (Docs.tsx): a sidebar of grouped links, one
+   content column. Site chrome, so flat: the current link is a quiet chip,
+   tables and code use hairlines and recessed fills, no depth. */
+.dx { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--gutter); box-shadow: none; }
+.dx-side { display: none; }
+@media (min-width: 900px) {
+  .dx { grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+  .dx-side { display: block; position: sticky; top: 0; align-self: start; max-height: 100svh; overflow-y: auto; padding: 40px 0; }
+}
+@media (min-width: 1200px) { .dx { grid-template-columns: 240px minmax(0, 760px); justify-content: center; gap: 64px; } }
+
+.dx-nav { display: flex; flex-direction: column; gap: 20px; }
+.dx-nav-group { display: flex; flex-direction: column; gap: 1px; }
+.dx-nav-title { padding: 0 10px; margin-bottom: 6px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink); }
+.dx-nav a {
+  display: flex; align-items: center; min-height: 32px; padding: 6px 10px; border-radius: 6px;
+  font-size: 14px; line-height: 20px; color: var(--ink-3);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.dx-nav a:hover { color: var(--ink); }
+.dx-nav a[aria-current] { color: var(--ink); background: var(--recess); font-weight: 450; }
+.dx-nav-phone { padding: 4px 0 16px; }
+
+.dx-main { min-width: 0; padding: 40px 0 96px; }
+.dx-head { padding-bottom: 8px; }
+.dx-h1 { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.021em; color: var(--ink); }
+.dx-lede { margin-top: 8px; font-size: 17px; line-height: 28px; color: var(--ink-2); }
+.dx-main section { margin-top: 56px; }
+.dx-main section > * + * { margin-top: 16px; }
+.dx-h2-row { display: flex; align-items: center; gap: 8px; scroll-margin-top: 24px; }
+.dx-h2 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.019em; color: var(--ink); }
+.dx-main section > .dx-h3 { margin-top: 32px; }
+.dx-h3 { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.012em; color: var(--ink); }
+.dx-main p, .dx-list li, .dx-dl dd { font-size: 15px; line-height: 26px; color: var(--ink-2); }
+.dx-main strong { color: var(--ink); font-weight: 600; }
+.dx-main a:not(.btn) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ring-firm); text-underline-offset: 3px; }
+.dx-main :not(pre) > code {
+  font: 400 13px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0;
+  padding: 2px 5px; border-radius: 4px; background: var(--recess); color: var(--ink); white-space: nowrap;
+}
+
+/* Code: a recessed block with a header row (language, Copy). */
+.dx-code { border-radius: 6px; background: var(--recess); box-shadow: inset 0 0 0 1px var(--ring); overflow: hidden; }
+.dx-code-head { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 6px 0 14px; box-shadow: inset 0 -1px 0 var(--ring); font: 400 12px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; color: var(--ink-3); }
+.dx-code-copy { width: 28px; height: 28px; padding: 0; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.dx-code-copy:hover { color: var(--ink); }
+.dx-code-copy .copy-swap { margin: 0; }
+.dx-code-copy[data-tip]::after { left: auto; bottom: auto; right: calc(100% + 8px); top: 50%; transform: translate(4px, -50%); }
+.dx-code-copy[data-tip]:hover::after, .dx-code-copy[data-tip]:focus-visible::after { transform: translate(0, -50%); }
+.dx-code pre { margin: 0; padding: 14px; overflow-x: auto; }
+.dx-code code { font: 400 13px/22px ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink); white-space: pre; }
+
+/* Tables: a header row in quiet ink, hairline rows, no outer box. */
+.dx-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 22px; }
+.dx-table th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 13px; padding: 8px 16px 8px 0; box-shadow: inset 0 -1px 0 var(--ring-firm); white-space: nowrap; }
+.dx-table td { padding: 12px 16px 12px 0; vertical-align: top; color: var(--ink-2); box-shadow: inset 0 -1px 0 var(--ring); }
+.dx-table td:first-child { color: var(--ink); font-weight: 500; white-space: nowrap; }
+.dx-table tr > :last-child { padding-right: 0; }
+.dx-table-matrix th:not(:first-child), .dx-table-matrix td:not(:first-child) { text-align: center; width: 18%; }
+.dx-table-matrix td svg { color: var(--good); vertical-align: -3px; }
+.dx-no { color: var(--ink-3); font-size: 13px; }
+@media (max-width: 599px) {
+  .dx-main section:has(.dx-table) { overflow-x: auto; }
+  .dx-table td:first-child { white-space: normal; }
+}
+
+/* Notes: a recessed line with an info icon. */
+.dx-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 6px; background: var(--recess); font-size: 14px; line-height: 22px; color: var(--ink-2); }
+.dx-note-icon { flex: none; height: 22px; display: flex; align-items: center; color: var(--ink-3); }
+
+/* Figures: the picture in a recessed panel, a caption beneath. */
+.dx-figure { margin: 24px 0 0; }
+.dx-figure-body { padding: 20px; border-radius: 6px; background: var(--recess); box-shadow: inset 0 0 0 1px var(--ring); }
+.dx-figure figcaption { margin-top: 10px; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.dx-figure .tl-track { background: var(--paper); }
+.dx-figure .cipher { padding: 12px 0 8px; background: none; box-shadow: none; }
+
+/* Lists and terms. */
+.dx-list { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.dx-list li::marker { color: var(--ink-3); }
+.dx-dl dt { font-size: 15px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.dx-dl dt:not(:first-child) { margin-top: 16px; }
+.dx-dl dd { margin: 2px 0 0; }
+
+/* The setup guide sits in the column at full width. */
+.dx-main .doc-guide { margin-top: 20px; max-width: none; }
+.dx .doc-toc { margin: 16px 0 0; }
+@media (min-width: 900px) { .dx .doc-toc { display: none; } }
+
+/* Docs run full width: the top bar and footer span the window, the sidebar
+   sits on its left edge behind a hairline (a pane divider, as docs sites
+   have), and the content fills the rest at a reading width. */
+#root:has(.dx) .shell.docs, #root:has(.dx) .footer { max-width: none; }
+#root:has(.dx) .shell.docs { padding-bottom: 0; }
+@media (min-width: 900px) {
+  .dx { grid-template-columns: 260px minmax(0, 1fr); gap: 0; padding: 0; margin: 0 calc(var(--gutter) * -1); }
+  .dx-side { padding: 32px 20px 40px var(--gutter); height: calc(100svh); box-shadow: inset -1px 0 0 var(--grid); }
+  .dx-main { padding: 40px 56px 96px; max-width: 880px; }
+}
+@media (min-width: 1200px) {
+  .dx { grid-template-columns: 280px minmax(0, 1fr); justify-content: stretch; gap: 0; }
+  .dx-main { padding: 48px 80px 120px; max-width: 960px; }
+}
+@media (min-width: 1600px) { .dx-main { margin-left: max(0px, calc((100vw - 280px - 960px) / 2 - 80px)); } }
+
+/* Docs figures, plain: flat strips and a static link, no motion or depth. */
+.dx-strips { display: flex; flex-direction: column; gap: 12px; }
+.dx-strip-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 56px; align-items: center; gap: 12px; }
+.dx-strip-name { font-size: 13px; color: var(--ink-2); }
+.dx-strip { display: flex; gap: 2px; height: 24px; }
+.dx-strip span { flex-basis: 0; min-width: 0; border-radius: 2px; background: var(--signal); }
+.dx-strip [data-tier="late"] { background: var(--warn); }
+.dx-strip [data-tier="freeze"] { background: var(--bad); }
+.dx-strip-fps { font-size: 13px; color: var(--ink); text-align: right; }
+.dx-link { display: flex; gap: 2px; min-width: 0; }
+.dx-link-part { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dx-link-private { flex: 1; }
+.dx-link-part code { display: block; padding: 8px 10px; border-radius: 4px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--ring); font: 400 13px/20px ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dx-link-private code { color: var(--ink-3); }
+.dx-link-part > span { font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.dx-link-private > span { color: var(--ink-2); }
+.dx-main .dx-link-part code { display: block; align-self: stretch; padding: 8px 10px; font-size: 13px; line-height: 20px; white-space: nowrap; }
+
+/* The footer, simplified: one row (the logo and who makes it, the links,
+   the theme switch), wrapping on phones. */
+.footer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 32px; padding: 40px 0 48px; }
+.footer-who { display: flex; align-items: center; gap: 12px; color: var(--ink-3); }
+.footer-who .brand { color: var(--ink); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-left: auto; }
+.footer-row .theme-switch { margin-top: 0; }
+@media (max-width: 639px) {
+  .footer-row { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .footer-links { margin-left: 0; }
+}
+
+/* Docs: on wide screens the sidebar carries the logo (top) and Star
+   (bottom), and the top bar steps aside; on phones the top bar stays,
+   without its Docs link. */
+.dx-side-head { display: flex; align-items: center; height: 32px; padding: 0 10px; margin-bottom: 24px; }
+.dx-side-foot { padding: 24px 10px 0; }
+@media (min-width: 900px) {
+  .topbar[data-docs] { display: none; }
+  .dx-side { display: flex; flex-direction: column; top: 0; height: 100svh; padding-top: 24px; padding-bottom: 24px; }
+  .dx-side .dx-nav { flex: 1; overflow-y: auto; }
+  .dx-side-foot { margin-top: auto; }
+}
+.dx-side-head { justify-content: space-between; padding-right: 0; }
+
+/* Docs: the sidebar runs the page's full height, its divider unbroken down
+   beside the footer, which sits in the content column. Its top part (logo,
+   links) sticks to the top of the window; the Star sticks to the bottom. */
+@media (min-width: 900px) {
+  .dx-side { position: relative; top: auto; height: auto; max-height: none; overflow: visible; align-self: stretch; padding: 0 20px 0 var(--gutter); display: flex; flex-direction: column; }
+  .dx-side-top { position: sticky; top: 0; padding-top: 24px; }
+  .dx-side .dx-nav { flex: none; overflow: visible; }
+  .dx-side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 24px 10px; background: var(--paper); }
+  .dx-main { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 0; }
+  .dx-main > .footer { margin-top: auto; max-width: none; padding: 0; }
+  .dx-main > .footer .footer-row { padding-top: 64px; }
+}
+#root:has(.dx) .shell.docs { padding-bottom: 0; }
+@media (max-width: 899px) { .dx-main > .footer { margin-top: 64px; padding: 0; } }
+/* The footer keeps its own plain links inside the docs column. */
+.dx-main .footer a { text-decoration: none; }
+
+/* The theme toggle, as text in the footer's link row: the theme it switches
+   to, in the links' quiet ink. */
+.theme-text { display: inline-flex; color: var(--ink-2); font: inherit; transition: color var(--dur-fast) var(--ease-out); }
+.theme-text:hover { color: var(--ink); }
+
+/* Bars sit with equal padding on every side of their track: each bar keeps
+   1px of its gap above and below as well as at each side, and the track
+   trims the odd leftover pixel (from sizing bars to whole pixels) so the
+   inset is exactly even left and right. */
+.tl-frame { top: 1px; bottom: 1px; }
+@supports (width: round(down, 1px, 1px)) {
+  .tl-track { width: calc(var(--w) + 2 * (var(--pad) + var(--off))); max-width: 100%; }
+}
+
+/* The report, problems first (Report.tsx). Under the header: the verdict in
+   one sentence, the three scores as a quiet row of links to their parts,
+   then Fix first, the sections that didn't run smoothly, worst first. */
+.verdict { display: flex; align-items: flex-start; gap: 12px; margin-top: 24px; }
+.verdict-text { font-size: 17px; line-height: 28px; color: var(--ink); max-width: 46em; }
+
+.all-clear { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-radius: 6px; background: var(--recess); font-size: 15px; line-height: 24px; color: var(--ink); }
+/* Zeros in the sections table step back, so the numbers that matter stand out. */
+.sec-table td[data-zero] { color: var(--ink-3); }
+.report-sec[id] { scroll-margin-top: 24px; }
+
+@media (max-width: 1099px) {
+  .rep-nav {
+    position: sticky; top: 0; z-index: 15; margin: 16px calc(var(--gutter) * -1) 0; padding: 8px var(--gutter);
+    overflow-x: auto; scrollbar-width: none; background: var(--paper); box-shadow: inset 0 -1px 0 var(--grid);
+  }
+  .rep-nav::-webkit-scrollbar { display: none; }
+  .rep-part { scroll-margin-top: 64px; }
+  /* A folded part: one row, its title and a quiet summary, a chevron. */
+  .rep-part[data-fold] { padding-top: 8px; padding-bottom: 8px; }
+  .rep-fold-btn {
+    width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: 6px; text-align: left;
+    background: var(--recess); color: var(--ink);
+  }
+  .rep-fold-title { font-size: 15px; line-height: 20px; font-weight: 500; }
+  .rep-fold-summary { margin-left: auto; font-size: 13px; line-height: 20px; color: var(--ink-3); white-space: nowrap; }
+  .rep-fold-btn svg { flex: none; color: var(--ink-3); transition: transform var(--dur-slow) var(--ease-out); }
+  .rep-fold-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .rep-part[data-open] .disclosure-body > div > .card { margin-top: 8px; }
+}
+
+/* Fix first, focused: one row per fix (rank, name, rating, the main lead in
+   code, a chevron); the first open. Open, it shows the evidence, the code
+   most likely behind it and the change to make. */
+.fix-first .block-head .note { margin: 0; }
+.fix-note { margin-bottom: 8px; }
+.problems { list-style: none; display: flex; flex-direction: column; }
+.problem + .problem { box-shadow: inset 0 1px 0 var(--grid); }
+.problem-row {
+  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 0; text-align: left; color: var(--ink);
+}
+.problem-rank {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; color: var(--ink); background: var(--recess);
+}
+.problem:first-child .problem-rank { background: var(--bad); color: #fff; }
+.problem-name { font-size: 16px; line-height: 24px; font-weight: 500; white-space: nowrap; }
+.problem-lead { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink-3); }
+.problem-lead code, .suspect-name { font: 500 13px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink); }
+.problem-row > svg { flex: none; color: var(--ink-3); transition: transform var(--dur-slow) var(--ease-out); }
+.problem-row[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.problem-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 0 20px 36px; }
+.problem-facts { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.suspects { list-style: none; display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.suspect { display: flex; gap: 12px; padding: 14px 16px; border-radius: 6px; background: var(--recess); }
+.suspect-icon { flex: none; height: 20px; display: flex; align-items: center; color: var(--ink-3); }
+.suspect-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.suspect-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; line-height: 20px; }
+.suspect-name-text { font-size: 14px; font-weight: 500; color: var(--ink); }
+.suspect-file { font: 400 12px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; color: var(--ink-3); }
+.suspect-share { margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.suspect-meta { font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.suspect-meta:empty { display: none; }
+.suspect-fix { font-size: 14px; line-height: 22px; color: var(--ink-2); }
+.suspect-fix code { font: 400 12.5px/1 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: 0; padding: 2px 5px; border-radius: 4px; background: var(--paper); color: var(--ink); }
+.verdict-text { margin-top: 20px; }
+@media (max-width: 599px) {
+  .problem-lead { display: none; }
+  .problem-row > svg { margin-left: auto; }
+  .problem-body { padding-left: 0; }
+  .suspect-share { margin-left: 0; }
+}
+
+/* The deeper parts fold to one row each, a title and a summary. */
+.rep-more { display: flex; flex-direction: column; gap: 8px; }
+.rep-fold-btn {
+  width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: 6px; text-align: left;
+  background: var(--recess); color: var(--ink);
+}
+.rep-fold-title { font-size: 15px; line-height: 20px; font-weight: 500; }
+.rep-fold-summary { margin-left: auto; font-size: 13px; line-height: 20px; color: var(--ink-3); white-space: nowrap; }
+.rep-fold-btn svg { flex: none; color: var(--ink-3); transition: transform var(--dur-slow) var(--ease-out); }
+.rep-fold-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rep-part[data-open] .disclosure-body > div > .card { margin-top: 8px; }

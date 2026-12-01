@@ -1,8 +1,12 @@
+import { IconChevronRight } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
-import { CopyButton, Icon } from "./ui";
+import { CopyButton } from "./ui";
 
-// The install steps on the home page: a terminal command per package manager,
-// then the root layout with the lines to add marked like a diff.
+// The install steps: only what you type. The install command in a sunk well,
+// picked by package manager from a small sunk switch, then the two lines to
+// add to your root layout in a second well, under the file's name. Each well
+// has its copy badge in its corner. No surrounding layout: you know where
+// your root layout is.
 
 const PACKAGE = "cadence-probe";
 const MANAGERS = [
@@ -14,23 +18,10 @@ const MANAGERS = [
 type Manager = (typeof MANAGERS)[number]["id"];
 const KEY = "cadence.pm";
 
-/** Lines of the layout file; `add` marks the ones the user writes. */
-const LAYOUT: { text: string; add?: boolean }[] = [
-  { text: `import { Cadence } from "${PACKAGE}/react";`, add: true },
-  { text: "" },
-  { text: "export default function RootLayout({ children }) {" },
-  { text: "  return (" },
-  { text: "    <html>" },
-  { text: "      <body>" },
-  { text: "        {children}" },
-  { text: "        <Cadence />", add: true },
-  { text: "      </body>" },
-  { text: "    </html>" },
-  { text: "  );" },
-  { text: "}" },
-];
+/** The lines you add to the root layout. */
+const ADD = [`import { Cadence } from "${PACKAGE}/react";`, "<Cadence />"];
 
-export function Install() {
+export function Install({ onCopy }: { onCopy?: () => void } = {}) {
   const [pm, setPm] = useState<Manager>(() => {
     try {
       const saved = localStorage.getItem(KEY);
@@ -46,38 +37,31 @@ export function Install() {
     } catch {}
   };
   const cmd = MANAGERS.find((m) => m.id === pm)!.cmd;
-  const added = LAYOUT.filter((l) => l.add).map((l) => l.text.trim()).join("\n");
 
   return (
-    <div className="install-steps">
-      <div className="term">
-        <div className="term-head">
-          <div className="pm-tabs" role="tablist" aria-label="Package manager">
+    <div className="install">
+      <div className="install-part">
+        <div className="install-label">
+          <span>Install</span>
+          <div className="pm-switch" role="radiogroup" aria-label="Package manager">
             {MANAGERS.map((m) => (
-              <button key={m.id} role="tab" aria-selected={pm === m.id} onClick={() => pick(m.id)}>{m.id}</button>
+              <button key={m.id} role="radio" aria-checked={pm === m.id} onClick={() => pick(m.id)}>{m.id}</button>
             ))}
           </div>
-          <CopyButton text={() => cmd} label="Copy" className="tag-btn code-copy" />
         </div>
-        <pre className="term-body"><code><svg className="tok-prompt" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 2.5L7 6L3.5 9.5" /></svg>{highlightShell(cmd)}</code></pre>
+        <div className="code-well">
+          <pre><code><IconChevronRight className="tok-prompt" size={12} stroke={2} aria-hidden="true" />{highlightShell(cmd)}</code></pre>
+          <CopyButton text={() => cmd} label="Copy" icon="copy" className="well-copy" onCopy={onCopy} />
+        </div>
       </div>
-
-      <div className="term">
-        <div className="term-head">
-          <span className="term-file"><Icon name="file" size={14} />app/layout.tsx</span>
-          <CopyButton text={() => added} label="Copy" className="tag-btn code-copy" />
+      <div className="install-part">
+        <div className="install-label">
+          <span>Add to <span className="install-file">app/layout.tsx</span></span>
         </div>
-        <pre className="term-body term-file-body">
-          <code>
-            {LAYOUT.map((l, i) => (
-              <span key={i} className="line" data-add={l.add || undefined}>
-                <span className="gutter" aria-hidden="true">{l.add ? "+" : ""}</span>
-                {highlightTsx(l.text)}
-                {"\n"}
-              </span>
-            ))}
-          </code>
-        </pre>
+        <div className="code-well">
+          <pre><code>{ADD.map((l, i) => <span key={i} className="line">{highlightTsx(l)}</span>)}</code></pre>
+          <CopyButton text={() => ADD.join("\n")} label="Copy" icon="copy" className="well-copy" onCopy={onCopy} />
+        </div>
       </div>
     </div>
   );

@@ -51,6 +51,10 @@ export interface Task {
   src?: string;
   fn?: string;
   inv?: string;
+  /** Style and layout the named script forced, by reading layout after changing it, ms. Newer runs only. */
+  f?: number;
+  /** Style and layout at the end of the frame, ms. Newer runs only. */
+  l?: number;
 }
 
 export interface Vitals {

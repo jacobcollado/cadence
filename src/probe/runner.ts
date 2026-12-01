@@ -143,8 +143,8 @@ export class Runner {
       sections: this.sectionsAtStart,
       tasks: this.observers.tasks
         .filter((t) => within(t.start))
-        .map(({ start, d, b, src, fn, inv }) => ({
-          t: Math.round(start - t0), d: Math.round(d), b: Math.round(b), src, fn, inv,
+        .map(({ start, d, b, src, fn, inv, f, l }) => ({
+          t: Math.round(start - t0), d: Math.round(d), b: Math.round(b), src, fn, inv, f, l,
         })),
       shifts: this.observers.shifts
         .filter(([t]) => within(t))
