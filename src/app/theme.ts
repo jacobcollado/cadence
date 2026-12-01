@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-// Light or dark, chosen by the viewer and remembered. Until they choose, it
-// follows the system. index.html applies it before first paint.
+// Dark or light, chosen by the viewer and remembered. Until they choose, it's
+// dark. index.html applies it before first paint.
 
 export type Theme = "light" | "dark";
 
@@ -24,23 +24,8 @@ export function useTheme(): Theme {
   const [theme, set] = useState(getTheme);
   useEffect(() => {
     const update = () => set(getTheme());
-    // No choice saved yet: keep following the system.
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    const follow = (e: MediaQueryListEvent) => {
-      let saved: string | null = null;
-      try {
-        saved = localStorage.getItem(KEY);
-      } catch {}
-      if (saved) return;
-      document.documentElement.dataset.theme = e.matches ? "dark" : "light";
-      update();
-    };
     addEventListener(CHANGE, update);
-    system.addEventListener("change", follow);
-    return () => {
-      removeEventListener(CHANGE, update);
-      system.removeEventListener("change", follow);
-    };
+    return () => removeEventListener(CHANGE, update);
   }, []);
   return theme;
 }

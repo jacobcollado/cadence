@@ -243,7 +243,7 @@ function draw(ctx: CanvasRenderingContext2D, a: DrawArgs) {
   ctx.textBaseline = "middle";
 
   // Sections: a hairline where each begins, its name above.
-  ctx.font = `500 12px Satoshi, system-ui, sans-serif`;
+  ctx.font = `500 12px Inter, system-ui, sans-serif`;
   for (const s of spans) {
     const x0 = x(s.start), x1 = x(s.end);
     if (s.start > 0) {
@@ -339,7 +339,7 @@ function ticksFor(stats: RunStats, ceiling: number): number[] {
 function drawAxis(ctx: CanvasRenderingContext2D, stats: RunStats, height: number) {
   const ceiling = ceilingFor(stats);
   ctx.clearRect(0, 0, GUTTER, height);
-  ctx.font = `400 12px Satoshi, system-ui, sans-serif`;
+  ctx.font = `400 12px Inter, system-ui, sans-serif`;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   ctx.fillStyle = token("--ink-3");

@@ -7,6 +7,10 @@ export interface RawTask {
   src?: string;
   fn?: string;
   inv?: string;
+  /** Style and layout the scripts forced, ms. */
+  f?: number;
+  /** Style and layout at the end of the frame, ms. */
+  l?: number;
 }
 
 interface ScriptTiming {
@@ -14,10 +18,12 @@ interface ScriptTiming {
   sourceURL?: string;
   sourceFunctionName?: string;
   invoker?: string;
+  forcedStyleAndLayoutDuration?: number;
 }
 
 interface LoAF extends PerformanceEntry {
   blockingDuration?: number;
+  styleAndLayoutStart?: number;
   scripts?: ScriptTiming[];
 }
 
@@ -110,6 +116,8 @@ export class Observers {
       src,
       fn: top?.sourceFunctionName || undefined,
       inv: top?.invoker || undefined,
+      f: Math.round((e.scripts ?? []).reduce((a, s) => a + (s.forcedStyleAndLayoutDuration ?? 0), 0)) || undefined,
+      l: e.styleAndLayoutStart ? Math.round(e.startTime + e.duration - e.styleAndLayoutStart) || undefined : undefined,
     });
   }
 

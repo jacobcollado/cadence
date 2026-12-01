@@ -89,3 +89,57 @@ export function CauseTags() {
     </span>
   );
 }
+
+// Docs pictures in the frame timeline's material: a sunk track holding lit
+// frame bars, each as long as the refreshes it took, green on time, amber
+// late, red frozen. An empty slot is a refresh with no new frame.
+
+type F = { at: number; n: number; empty?: boolean };
+const tierOf = (n: number) => (n >= 3 ? "freeze" : n === 2 ? "late" : undefined);
+function lay(spec: (number | 0)[]): { frames: F[]; slots: number } {
+  // A spec lists frames as refreshes each took; 0 is an empty slot.
+  const frames: F[] = [];
+  let at = 0;
+  for (const n of spec) {
+    if (n === 0) { at++; continue; }
+    frames.push({ at, n });
+    at += n;
+  }
+  return { frames, slots: at };
+}
+
+function Track({ spec, label }: { spec: (number | 0)[]; label?: boolean }) {
+  const { frames, slots } = lay(spec);
+  return (
+    <span className="doc-tl" aria-hidden="true" style={{ "--slots": slots } as CSSProperties}>
+      <span className="tl-track"><span className="tl-lane">
+        {frames.map((f) => (
+          <span key={f.at} className="tl-frame" data-tier={tierOf(f.n)} style={{ "--at": f.at, "--n": f.n } as CSSProperties}>
+            {label && f.n >= 3 && <span className="tl-ms num">{Math.round((f.n * 1000) / 60)} ms</span>}
+          </span>
+        ))}
+      </span></span>
+    </span>
+  );
+}
+
+/** Each pass as its rhythm. Steady: every refresh a frame, on time. Fast:
+ *  the strain shows, late frames and a freeze. Idle: the page holds still,
+ *  only an animation keeps drawing. Manual: bursts of scrolling, with pauses. */
+const PASSES: Record<Pass, (number | 0)[]> = {
+  steady: Array(20).fill(1),
+  fast: [1, 1, 2, 1, 1, 2, 1, 3, 1, 2, 1, 1, 2, 1],
+  idle: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0],
+  manual: [1, 1, 1, 1, 0, 0, 0, 1, 1, 2, 1, 1, 0, 0, 1, 1, 1, 0],
+};
+export function PassTrack({ pass }: { pass: Pass }) {
+  return <Track spec={PASSES[pass]} />;
+}
+
+/** The two frame terms. Dropped: one frame late, a refresh shown twice.
+ *  Freeze: one frame held for five refreshes, its length on it. */
+export function TermTrack({ kind }: { kind: "dropped" | "freeze" }) {
+  return kind === "dropped"
+    ? <Track spec={[1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1]} />
+    : <Track label spec={[1, 1, 1, 1, 5, 1, 1, 1, 1]} />;
+}

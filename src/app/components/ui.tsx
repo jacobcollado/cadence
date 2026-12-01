@@ -5,53 +5,74 @@ import { countUp, DUR, flipText, reducedMotion } from "../../shared/motion";
 import { RATING_LABEL, type Rating } from "../../shared/stats";
 import { LEVEL_LABEL, RATING_LEVEL, type Level } from "../../shared/vitals";
 import { copyText } from "../lib";
+import {
+  IconAlertCircle, IconAlertTriangle, IconArrowDown, IconBattery1, IconChartBar, IconCheck, IconChevronDown,
+  IconChevronLeft, IconChevronRight, IconChevronsDown, IconCircleCheck, IconCode, IconCopy, IconDeviceDesktop, IconDeviceMobile,
+  IconDownload, IconExternalLink, IconFile, IconHandFinger, IconInfoCircle, IconLayout, IconLayoutSidebar, IconLink,
+  IconLock, IconMarkdown, IconMoon, IconPencil, IconPlayerPause, IconRepeat, IconStack2, IconStopwatch, IconSun,
+  IconTag, IconTerminal2, IconTrash, IconUpload, IconX, type Icon as TablerIcon,
+} from "@tabler/icons-react";
 
-const paths = {
-  back: <path d="M10 3.5L5.5 8l4.5 4.5" />,
-  chevron: <path d="M4 6l4 4 4-4" />,
-  forward: <path d="M6 4l4 4-4 4" />,
-  link: <path d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 014.5 9l1-1" />,
-  check: <path d="M3.5 8.5l3 3 6-7" />,
-  external: <path d="M6 3.5H3.5v9h9V10M9 3h4v4M13 3L7.5 8.5" />,
-  download: <path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10" />,
-  upload: <path d="M8 10.5v-8M4.5 6L8 2.5 11.5 6M3 13.5h10" />,
-  trash: <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5" />,
-  compare: <path d="M3 13V8M8 13V3M13 13V6" />,
-  sun: <><circle cx="8" cy="8" r="2.75" /><path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9" /></>,
-  moon: <path d="M13.25 9.6A5.5 5.5 0 016.4 2.75a5.5 5.5 0 106.85 6.85z" />,
-  info: <><circle cx="8" cy="8" r="6.25" /><path d="M8 7.25v3.5M8 5.25h.01" /></>,
-  terminal: <><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M5 6.5L7 8.25 5 10M8.5 10H11" /></>,
-  phone: <><rect x="4.5" y="1.75" width="7" height="12.5" rx="1.75" /><path d="M7.25 11.75h1.5" /></>,
-  repeat: <><path d="M3 7.5a5 5 0 019-3l1 1M13 8.5a5 5 0 01-9 3l-1-1" /><path d="M13 2.75v2.75h-2.75M3 13.25V10.5h2.75" /></>,
-  battery: <><rect x="1.75" y="5" width="11" height="6" rx="1.5" /><path d="M14.25 7v2M4 7.25v1.5" /></>,
-  code: <path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" />,
-  layers: <><path d="M8 2.5l5.5 3L8 8.5l-5.5-3z" /><path d="M2.5 8.5L8 11.5l5.5-3M2.5 11L8 14l5.5-3" /></>,
-  tag: <><path d="M2.5 2.5h5l6 6-5 5-6-6z" /><path d="M5.25 5.25h.01" /></>,
-  layout: <><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" /><path d="M2.5 6.5h11M6.5 6.5v7" /></>,
-  drawing: <><path d="M10.5 2.5l3 3-7.5 7.5H3V10z" /><path d="M9 4l3 3" /></>,
-  sidebar: <><rect x="2.25" y="3" width="11.5" height="10" rx="1.75" /><path d="M6.25 3v10" /></>,
-  steady: <path d="M8 2.5v11M4.5 10L8 13.5 11.5 10" />,
-  fast: <path d="M4.5 3.5L8 7l3.5-3.5M4.5 9L8 12.5 11.5 9" />,
-  idle: <path d="M6 3.5v9M10 3.5v9" />,
-  brief: <><circle cx="8" cy="9" r="5" /><path d="M8 6.5V9l1.5 1.5M6.5 2h3" /></>,
-  manual: <path d="M6.5 8.5V3.25a1.25 1.25 0 012.5 0V8M9 7.5V6.75a1.25 1.25 0 012.5 0V9.5c0 2.5-1.75 4-4 4H7c-1.6 0-2.6-.9-3.3-2.1L2.6 9.6a1.2 1.2 0 012-1.2l1.9 2.1" />,
-  lock: <><rect x="3" y="7" width="10" height="6.5" rx="1.5" /><path d="M5.25 7V5a2.75 2.75 0 015.5 0v2" /></>,
-  markdown: <><rect x="1.75" y="3.5" width="12.5" height="9" rx="1.5" /><path d="M4.25 10V6l1.75 2 1.75-2v4M10.5 6v4M9.25 8.75l1.25 1.25 1.25-1.25" /></>,
-  close: <path d="M4 4l8 8M12 4l-8 8" />,
-  file: <><path d="M4 2.5h5l3 3v8H4z" /><path d="M9 2.5v3h3" /></>,
-  device: <><rect x="2.5" y="3" width="11" height="7.5" rx="1" /><path d="M6 13.5h4M8 10.5v3" /></>,
+// Icons come from Tabler (tabler.io/icons), one outline set for the whole
+// site, mapped to the names the app uses. Stroke 2 on Tabler's 24 grid.
+const ICONS = {
+  back: IconChevronLeft,
+  chevron: IconChevronDown,
+  forward: IconChevronRight,
+  link: IconLink,
+  check: IconCheck,
+  copy: IconCopy,
+  external: IconExternalLink,
+  download: IconDownload,
+  upload: IconUpload,
+  trash: IconTrash,
+  compare: IconChartBar,
+  sun: IconSun,
+  moon: IconMoon,
+  info: IconInfoCircle,
+  terminal: IconTerminal2,
+  phone: IconDeviceMobile,
+  repeat: IconRepeat,
+  battery: IconBattery1,
+  code: IconCode,
+  layers: IconStack2,
+  tag: IconTag,
+  layout: IconLayout,
+  drawing: IconPencil,
+  sidebar: IconLayoutSidebar,
+  steady: IconArrowDown,
+  fast: IconChevronsDown,
+  idle: IconPlayerPause,
+  brief: IconStopwatch,
+  manual: IconHandFinger,
+  lock: IconLock,
+  markdown: IconMarkdown,
+  close: IconX,
+  file: IconFile,
+  device: IconDeviceDesktop,
   // Ratings differ in shape as well as color, so they never rely on color alone.
-  smooth: <><circle cx="8" cy="8" r="6.25" /><path d="M5.5 8.25l1.75 1.75 3.25-3.75" /></>,
-  uneven: <><path d="M7.13 2.75a1 1 0 011.74 0l5.2 9a1 1 0 01-.87 1.5H2.8a1 1 0 01-.87-1.5z" /><path d="M8 6.75v2.5M8 11.5h.01" /></>,
-  choppy: <><circle cx="8" cy="8" r="6.25" /><path d="M8 5v3.5M8 11h.01" /></>,
-};
+  smooth: IconCircleCheck,
+  uneven: IconAlertTriangle,
+  choppy: IconAlertCircle,
+} satisfies Record<string, TablerIcon>;
 
-export function Icon({ name, size = 16 }: { name: keyof typeof paths; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
-    </svg>
-  );
+export function Icon({ name, size = 16 }: { name: keyof typeof ICONS; size?: number }) {
+  const Glyph = ICONS[name];
+  return <Glyph size={size} stroke={2} aria-hidden="true" />;
+}
+
+/** Whether the screen is phone-sized (under 760px), kept current. Strips use
+ *  it to show a shorter stretch, so their bars stay wide enough to read. */
+export function useNarrow(): boolean {
+  const q = "(max-width: 759px)";
+  const [narrow, setNarrow] = useState(() => matchMedia(q).matches);
+  useEffect(() => {
+    const mq = matchMedia(q);
+    const change = () => setNarrow(mq.matches);
+    mq.addEventListener("change", change);
+    return () => mq.removeEventListener("change", change);
+  }, []);
+  return narrow;
 }
 
 /** The mark: a dot on an orbit. */
@@ -175,30 +196,39 @@ export function Qr({ text }: { text: string }) {
   );
 }
 
-/** A button whose label confirms the action for a moment. */
-export function CopyButton({ text, label = "Copy link", className = "btn btn-secondary btn-icon-l", icon = "link", disabled }: {
+/** A copy button: its icon alone, named by a tooltip on hover and focus,
+ *  which (like the icon, to a check) confirms the copy for a moment. */
+export function CopyButton({ text, label = "Copy link", className = "btn btn-secondary", icon = "link", disabled, onCopy }: {
   text: () => string | Promise<string>;
   label?: string;
   className?: string;
-  icon?: keyof typeof paths;
+  icon?: keyof typeof ICONS;
   disabled?: boolean;
+  onCopy?: () => void;
 }) {
   const [done, setDone] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = async () => {
     await copyText(await text());
+    onCopy?.();
     setDone(true);
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setDone(false), 1600);
   };
-  // Both states stay stacked in place, each an icon with its label, so the
-  // button keeps its width and the visible one stays centered.
+  // Both icons stay stacked in one cell; the copy one gives way to the check.
   return (
-    <button className={className} onClick={copy} disabled={disabled} data-done={done || undefined}>
+    <button
+      className={`${className} icon-only`}
+      onClick={copy}
+      disabled={disabled}
+      data-done={done || undefined}
+      data-tip={done ? "Copied" : label}
+      aria-label={done ? "Copied" : label}
+    >
       <span className="copy-swap">
-        <span className="copy-state" aria-hidden={done || undefined}><Icon name={icon} size={14} />{label}</span>
-        <span className="copy-state" aria-hidden={!done || undefined}><Icon name="check" size={14} />Copied</span>
+        <span className="copy-state" aria-hidden="true"><Icon name={icon} size={14} /></span>
+        <span className="copy-state" aria-hidden="true"><Icon name="check" size={14} /></span>
       </span>
     </button>
   );

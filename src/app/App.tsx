@@ -14,7 +14,7 @@ export function App() {
 
   const path = location.pathname;
   useEffect(() => {
-    document.title = path.startsWith("/docs") ? "Cadence docs"
+    document.title = path.startsWith("/docs") ? "Cadence documentation"
       : path.startsWith("/r") ? "Cadence report"
       : path.startsWith("/compare") ? "Cadence comparison"
       : "Cadence: stress test your site on real devices";
@@ -30,7 +30,8 @@ export function App() {
     <>
       <Banner />
       {page}
-      <Footer />
+      {/* Docs carries its own footer, in its content column beside the sidebar. */}
+      {!path.startsWith("/docs") && <Footer />}
       {/* Page views only. The run lives after the #, so it's cut before anything is sent. */}
       <Analytics beforeSend={(e) => ({ ...e, url: e.url.split("#")[0] })} />
     </>

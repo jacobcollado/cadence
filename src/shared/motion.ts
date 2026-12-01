@@ -1,7 +1,7 @@
 // Motion tokens, shared by the probe overlay and the app. The CSS custom
 // properties in both stylesheets carry the same values.
 
-export const DUR = { fast: 140, base: 220, slow: 360, count: 720 } as const;
+export const DUR = { fast: 140, base: 220, slow: 360, count: 720, draw: 900 } as const;
 
 export const EASE = {
   out: "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -12,9 +12,34 @@ export const MOTION_CSS = `
   --dur-fast: ${DUR.fast}ms;
   --dur-base: ${DUR.base}ms;
   --dur-slow: ${DUR.slow}ms;
+  --dur-draw: ${DUR.draw}ms;
   --ease-out: ${EASE.out};
   --ease-in-out: ${EASE.inOut};
 `;
+
+// The home page's intro plays once per session: on the first visit it plays;
+// on a refresh, or coming back to the page, it's shown finished. The answer
+// is read once per page load and kept, so the visit that plays it isn't cut
+// short when the flag is written.
+const INTRO = "cadence.intro";
+let introSeen: boolean | null = null;
+export function introPlayed(): boolean {
+  if (introSeen === null) {
+    try { introSeen = sessionStorage.getItem(INTRO) === "1"; } catch { introSeen = false; }
+  }
+  return introSeen;
+}
+/** Records the intro as played: for this session, and (once this visit's
+ *  first render is done) for coming back to the page in this load. */
+export function markIntroPlayed(): () => void {
+  try { sessionStorage.setItem(INTRO, "1"); } catch {}
+  const t = setTimeout(() => { introSeen = true; }, 0);
+  return () => clearTimeout(t);
+}
+/** No intro motion: reduced motion, or the intro already played. */
+export function introStill(): boolean {
+  return reducedMotion() || introPlayed();
+}
 
 export function reducedMotion(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,7 +77,7 @@ export function flipText(host: HTMLElement, text: string) {
 
 /** Count a number up from zero (or from `from`) into an element. */
 export function countUp(el: HTMLElement, to: number, format: (v: number) => string, from = 0) {
-  if (reducedMotion()) {
+  if (reducedMotion() || el.closest("[data-still]")) {
     el.textContent = format(to);
     return;
   }

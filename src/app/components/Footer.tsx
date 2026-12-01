@@ -1,4 +1,4 @@
-import { Brand } from "./TopBar";
+import { Brand, ThemeSwitch } from "./TopBar";
 import { navigate } from "../lib";
 
 /** Opens the setup row on the home page (and scrolls to it). */
@@ -6,48 +6,30 @@ export const OPEN_SETUP = "cadence:setup";
 
 const REPO = "https://github.com/jacobcollado/cadence";
 
-const GROUPS: { title: string; links: { label: string; href: string; internal?: boolean }[] }[] = [
-  {
-    title: "Product",
-    links: [
-      { label: "Docs", href: "/docs", internal: true },
-      { label: "Demo", href: "/demo.html" },
-      { label: "npm", href: "https://www.npmjs.com/package/cadence-probe" },
-    ],
-  },
-  {
-    title: "Follow",
-    links: [
-      { label: "GitHub", href: REPO },
-      { label: "X", href: "https://x.com/byjacooob" },
-    ],
-  },
+const LINKS: { label: string; href: string; internal?: boolean }[] = [
+  { label: "Documentation", href: "/docs", internal: true },
+  { label: "Demo", href: "/demo.html" },
+  { label: "GitHub", href: REPO },
+  { label: "npm", href: "https://www.npmjs.com/package/cadence-probe" },
+  { label: "X", href: "https://x.com/byjacooob" },
 ];
 
-/** Footer on every page: who makes it, the license, and where to go next. */
+/** Footer on every page, one row: the logo and who makes it, then the links
+ *  and the theme toggle (as text). It wraps on phones. */
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-inner">
-        <div className="footer-about">
+      <div className="footer-row">
+        <div className="footer-who">
           <Brand />
-          <p>A product of <a href="https://byinertia.com" target="_blank" rel="noopener">Inertia</a>.</p>
-          <p>Open source under <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener">MIT</a>.</p>
+          <span>by <a href="https://byinertia.com" target="_blank" rel="noopener">Inertia</a>, <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener">MIT</a></span>
         </div>
-        {GROUPS.map((g) => (
-          <nav key={g.title} className="footer-group" aria-label={g.title}>
-            <h2>{g.title}</h2>
-            <ul>
-              {g.links.map((l) => (
-                <li key={l.label}>
-                  {l.internal
-                    ? <a href={l.href} onClick={(e) => { e.preventDefault(); navigate(l.href); }}>{l.label}</a>
-                    : <a href={l.href} target="_blank" rel="noopener">{l.label}</a>}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        <nav className="footer-links" aria-label="Links">
+          {LINKS.map((l) => l.internal
+            ? <a key={l.label} href={l.href} onClick={(e) => { e.preventDefault(); navigate(l.href); }}>{l.label}</a>
+            : <a key={l.label} href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+          <ThemeSwitch />
+        </nav>
       </div>
     </footer>
   );
