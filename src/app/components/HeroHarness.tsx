@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { flipText, introStill } from "../../shared/motion";
+import { flipText, introPlayed, reducedMotion } from "../../shared/motion";
 
 // The hero's visual: the signal line as a light harness. The page's line
 // comes in from the left and splits into a small bundle of grooves that
@@ -89,7 +89,7 @@ function layout(w: number, h: number): Geo {
       if (p.x < g - R && Math.abs(p.y - top) < 0.5 && at > from) to = at;
       if (stop === len && Math.abs(p.y - bot) < 0.5 && p.x >= cx - 12) stop = at;
     }
-    lanes.push({ pts, from, to, stop, alpha: 0.55 - 0.2 * Math.abs(i - mid) / mid });
+    lanes.push({ pts, from, to, stop, alpha: 0.7 - 0.25 * Math.abs(i - mid) / mid });
   }
   return { w, h, n, s, yc, yB, cx, lanes, jam: Math.floor(n / 2) - 1, d: ds.join(" "), pitch: narrow ? 200 : 280, tail: narrow ? 160 : 240 };
 }
@@ -121,7 +121,11 @@ export function HeroHarness() {
     if (!geo) return;
     const cv = canvas.current!, ctx = cv.getContext("2d")!;
     const b = badge.current!, c = count.current!, k = cause.current!, pn = pin.current!;
-    const still = introStill();
+    // Only reduced motion holds it still. The flow is the picture, so it
+    // runs on every visit; once the intro has played this session, it opens
+    // past the jam, flowing, with the readout already showing.
+    const still = reducedMotion();
+    const replay = !still && introPlayed();
 
     let colors = { on: "#35c77a", bad: "#d03b3b", dark: true };
     const readColors = () => {
@@ -233,6 +237,13 @@ export function HeroHarness() {
       return () => mo.disconnect();
     }
 
+    if (replay) {
+      for (let n = 0; n < 4000 && !(jammed && !jam); n++) step(16);
+      b.dataset.on = ""; k.dataset.on = "";
+      flipText(c, `${Math.round(HOLD * BUDGET)} ms`);
+      shown = HOLD;
+    }
+
     let raf = 0, last = 0, visible = true, started = false;
     const frame = (now: number) => {
       const dt = last ? Math.min(now - last, 50) : 0;
@@ -246,7 +257,7 @@ export function HeroHarness() {
       if (visible && started && !raf) { last = 0; raf = requestAnimationFrame(frame); }
     });
     io.observe(rail.current!);
-    const timer = window.setTimeout(() => { started = true; if (visible) raf = requestAnimationFrame(frame); }, START);
+    const timer = window.setTimeout(() => { started = true; if (visible) raf = requestAnimationFrame(frame); }, replay ? 0 : START);
     return () => { clearTimeout(timer); cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); };
   }, [geo !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
