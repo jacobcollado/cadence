@@ -3900,3 +3900,22 @@ html[data-still] .harness-port { animation: none !important; }
 @media (max-width: 719px) {
   .hero-harness { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
 }
+
+/* Hero, the accordion (HeroAccordion.tsx): one line of the page's groove
+   with a port housing two-thirds along; light drifts through it, and when
+   Gallery stalls the line behind the port folds into switchbacks, glowing
+   red, until it springs straight. The groove and light are drawn by script;
+   the readout sits right of the port, above the line (below it on phones). */
+.hero-accordion { width: 100%; }
+.accordion-rail { position: relative; height: 200px; }
+@media (min-width: 600px) { .accordion-rail { height: 240px; } }
+.accordion-groove { position: absolute; inset: 0; overflow: visible; }
+.accordion-port { margin-left: -8px; }
+:root:not([data-theme="dark"]) .accordion-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+.accordion-readout { position: absolute; z-index: 1; display: flex; align-items: center; gap: 8px; transform: translateY(-100%); }
+@media (max-width: 599px) { .accordion-readout { transform: translateX(-50%); } }
+.accordion-readout .packets-badge { position: static; }
+.accordion-readout[data-on] .packets-badge, .accordion-readout[data-on] .harness-name { opacity: 1; transform: none; }
+@media (max-width: 719px) {
+  .hero-accordion { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+}
