@@ -22,8 +22,8 @@ import { flipText, introStill } from "../../shared/motion";
 
 const SECTION = "Gallery";
 const CAUSE = "Forced layout";
-const SPEED = 0.42;   // px per ms
-const JAM_AT = 1800;  // ms into the flow before the jam
+const SPEED = 0.2;    // px per ms: a slow, steady drift, not a rush
+const JAM_AT = 2600;  // ms into the flow before the jam
 const STEP = 200;     // ms per refresh while stuck (five of them, to 83 ms)
 const HOLD = 5;
 const START = 800;    // ms, as the drawing-in passes the connector
@@ -89,9 +89,9 @@ function layout(w: number, h: number): Geo {
       if (p.x < g - R && Math.abs(p.y - top) < 0.5 && at > from) to = at;
       if (stop === len && Math.abs(p.y - bot) < 0.5 && p.x >= cx - 12) stop = at;
     }
-    lanes.push({ pts, from, to, stop, alpha: 1 - 0.4 * Math.abs(i - mid) / mid });
+    lanes.push({ pts, from, to, stop, alpha: 0.55 - 0.2 * Math.abs(i - mid) / mid });
   }
-  return { w, h, n, s, yc, yB, cx, lanes, jam: Math.floor(n / 2) - 1, d: ds.join(" "), pitch: narrow ? 220 : 300, tail: narrow ? 120 : 180 };
+  return { w, h, n, s, yc, yB, cx, lanes, jam: Math.floor(n / 2) - 1, d: ds.join(" "), pitch: narrow ? 200 : 280, tail: narrow ? 160 : 240 };
 }
 
 export function HeroHarness() {
@@ -137,6 +137,9 @@ export function HeroHarness() {
     const beat = geo.pitch / SPEED;
     const next = geo.lanes.map((_, i) => ((i * 0.618) % 1) * beat);
     let t = 0, shown = 0, jammed = false;
+    // Already flowing when it appears: the light is run ahead until it fills
+    // the bundle, and the jam is timed from after that.
+    const pre = Math.max(...geo.lanes.map((L) => L.to - L.from)) / SPEED;
     let jam = null as { s: Streak; at: number } | null;
 
     const step = (dt: number) => {
@@ -151,7 +154,7 @@ export function HeroHarness() {
           if (jam?.s === q) { ahead = q; continue; }
           let at = q.at + SPEED * dt;
           if (ahead) at = Math.min(at, ahead.at - gap);
-          if (i === g.jam && !jammed && t >= JAM_AT && q.at < L.stop && at >= L.stop) {
+          if (i === g.jam && !jammed && t - pre >= JAM_AT && q.at < L.stop && at >= L.stop) {
             at = L.stop; q.red = true; jam = { s: q, at: t }; jammed = true;
           }
           q.at = Math.max(q.at, at);
@@ -201,13 +204,13 @@ export function HeroHarness() {
           const tx = L.pts[tk * 2], ty = L.pts[tk * 2 + 1];
           const grad = ctx.createLinearGradient(tx, ty, hx, hy);
           grad.addColorStop(0, color + "00");
-          grad.addColorStop(0.55, color + "66");
+          grad.addColorStop(0.6, color + "40");
           grad.addColorStop(1, color);
           // Fading in and out at the bundle's ends.
           const edge = Math.max(0, Math.min(1, (q.at - L.from) / 40, (L.to + g.tail * 0.5 - q.at) / (g.tail * 0.5 + 40)));
-          const alpha = (q.red || backed || i === g.jam ? 1 : L.alpha) * edge;
+          const alpha = (q.red || backed ? 1 : L.alpha) * edge;
           ctx.strokeStyle = grad;
-          if (colors.dark) { ctx.globalAlpha = alpha * 0.22; ctx.lineWidth = 6; ctx.stroke(); }
+          if (colors.dark) { ctx.globalAlpha = alpha * 0.14; ctx.lineWidth = 6; ctx.stroke(); }
           ctx.globalAlpha = alpha; ctx.lineWidth = 2; ctx.stroke();
         }
       });
@@ -223,6 +226,7 @@ export function HeroHarness() {
       }
     };
 
+    for (let n = 0; n * 16 < pre; n++) step(16);
     if (still) {
       for (let n = 0; n < 4000 && !(jam && t - jam.at >= (HOLD - 0.5) * STEP); n++) step(16);
       draw();
