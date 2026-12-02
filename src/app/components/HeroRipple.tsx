@@ -45,6 +45,7 @@ export function HeroRipple() {
   const svg = useRef<SVGSVGElement>(null);
   const grooves = useRef<SVGPathElement[]>([]);
   const port = useRef<HTMLSpanElement>(null);
+  const portInline = useRef<HTMLSpanElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
   const count = useRef<HTMLSpanElement>(null);
   const cause = useRef<HTMLSpanElement>(null);
@@ -93,7 +94,12 @@ export function HeroRipple() {
       const dpr = devicePixelRatio || 1;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       cv.style.width = `${W}px`; cv.style.height = `${H}px`;
+      // Wide: the port sits inline in the readout, the whole row centered on
+      // the rings (before the first stall, while the row is empty, the port
+      // stands alone at the center). Phones: the port alone at the center,
+      // the readout below.
       port.current!.style.left = `${cx}px`; port.current!.style.top = `${cy}px`;
+      port.current!.style.display = narrow || !readout.current!.dataset.on ? "" : "none";
       const ro = readout.current!;
       ro.style.left = `${cx}px`;
       ro.style.top = narrow ? `${cy + hh0 + (n - 1) * dy + 24}px` : `${cy}px`;
@@ -177,11 +183,13 @@ export function HeroRipple() {
         }
       });
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-      if (stalled()) port.current!.dataset.jam = ""; else delete port.current!.dataset.jam;
+      for (const p of [port.current!, portInline.current!]) { if (stalled()) p.dataset.jam = ""; else delete p.dataset.jam; }
       const held = stalled() ? Math.min(HOLD, Math.floor((t - stallAt) / STEP) + 1) : 0;
       if (held && held !== shown) {
         shown = held;
         readout.current!.dataset.on = "";
+        // Wide: the lone center port hands over to the row's port.
+        if (!narrow) port.current!.style.display = "none";
         flipText(count.current!, `${Math.round(held * BUDGET)} ms`);
         if (held >= 2) cause.current!.dataset.on = "";
       }
@@ -231,9 +239,9 @@ export function HeroRipple() {
         <canvas className="harness-light" ref={canvas} />
         <span className="packets-port ripple-port" ref={port} style={{ "--x": 0.5 } as CSSProperties} />
         <span className="ripple-readout" ref={readout}>
-          {/* Flanking the port: the section on its left, the count and cause on its right. */}
+          {/* One row centered on the rings: the section, the port, the count and the cause. */}
           <span className="ripple-side"><span className="route-tag harness-name">{SECTION}</span></span>
-          <span />
+          <span className="packets-port ripple-port-inline" ref={portInline} />
           <span className="ripple-side">
             <span className="packets-badge route-badge"><span className="packets-count num" ref={count} /></span>
             <span className="route-cause" ref={cause}>{CAUSE}</span>

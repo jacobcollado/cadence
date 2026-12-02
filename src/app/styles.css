@@ -3946,3 +3946,9 @@ html[data-still] .harness-port { animation: none !important; }
 /* Below the rings (phones) the readout is one centered row, not flanking. */
 .ripple-readout[data-below] { display: flex; justify-content: center; gap: 8px; }
 .ripple-readout[data-below] > :nth-child(2) { display: none; }
+/* Wide: one row centered on the rings, the port inline between the
+   section and the count. */
+.ripple-readout:not([data-below]) { width: auto; display: flex; gap: 8px; }
+.ripple-port-inline { position: relative; top: auto; left: auto; margin: 0; flex: none; }
+:root:not([data-theme="dark"]) .ripple-port-inline { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+.ripple-readout:not([data-on]) .ripple-port-inline { opacity: 0; }
