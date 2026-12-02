@@ -3857,3 +3857,41 @@ html[data-still] :is(.route-grooves, .route-tag, .route-port) { animation: none 
 .hero-routing .packet { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 60%, transparent), 0 0 8px color-mix(in oklab, var(--c) 40%, transparent); }
 :root:not([data-theme="dark"]) .hero-routing .packet { box-shadow: inset 0 1px 0 var(--face-edge), 0 1px 2px var(--face-drop); }
 @media (max-width: 599px) { .hero-routing .packet, :root:not([data-theme="dark"]) .hero-routing .packet { width: 8px; height: 8px; margin-top: -4px; } }
+
+/* Hero, the light harness (HeroHarness.tsx): a small bundle of grooves
+   crossing the hero with staggered right-angle steps, light streaming
+   through them as soft streaks (drawn on a canvas), one connector housing
+   clamped across the bundle, and the jam's readout seated on it. */
+.hero-harness { width: 100%; }
+.harness-rail { position: relative; height: 228px; }
+@media (min-width: 600px) { .harness-rail { height: 300px; } }
+.harness-light { position: absolute; inset: 0; pointer-events: none; }
+.harness-port {
+  position: absolute; z-index: 1; width: 20px; margin-left: -10px; border-radius: 4px;
+  height: calc(var(--n) * var(--s));
+  background: var(--raised); box-shadow: var(--badge);
+  animation: route-seat var(--dur-slow) var(--ease-out) calc(var(--x, 0) * 900ms) both;
+}
+:root:not([data-theme="dark"]) .harness-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+/* A pin per groove: the groove's floor carried through the housing. */
+.harness-pins {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom,
+    transparent 0, transparent calc(var(--s) / 2 - 1px),
+    var(--groove) calc(var(--s) / 2 - 1px), var(--groove) calc(var(--s) / 2 + 1px),
+    transparent calc(var(--s) / 2 + 1px), transparent var(--s));
+}
+.harness-pin {
+  position: absolute; left: 0; right: 0; height: 2px; background: var(--bad); opacity: 0;
+  box-shadow: 0 0 8px 1px color-mix(in oklab, var(--bad) 60%, transparent);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.harness-pin[data-on] { opacity: 1; }
+.harness-readout { position: absolute; z-index: 1; display: flex; align-items: center; gap: 8px; transform: translate(-50%, -100%); }
+.harness-readout[data-below] { transform: translate(-50%, 0); }
+.harness-name { position: static; margin: 0; animation: none; color: var(--ink); }
+html[data-still] .harness-port { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .harness-port { animation: none; } }
+/* The section's name seats with the count, not before it. */
+.harness-name { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.harness-readout:has(.route-badge[data-on]) .harness-name { opacity: 1; transform: none; }
