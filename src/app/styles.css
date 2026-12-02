@@ -3779,3 +3779,75 @@ html[data-still] .scope path { animation: none !important; stroke-dashoffset: 0;
   .packets-groove { transform: none; transition: none; }
   .packets-badge { transition: none; }
 }
+
+/* Hero, section routing (HeroRouting.tsx): the page's line fans out into
+   one groove per section, each through its name tag and a port housing,
+   and gathers back into one on the right. Pulses run down every branch;
+   Gallery's port jams. The grooves draw in left to right as the line
+   arrives, and tags and ports seat as the drawing reaches them. */
+.hero-routing { width: 100%; }
+.route-rail { position: relative; height: 200px; }
+@media (min-width: 600px) { .route-rail { height: 240px; } }
+.route-grooves { position: absolute; inset: 0; overflow: visible; animation: route-draw 900ms var(--ease-in-out) both; }
+@keyframes route-draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px -12px -12px -12px); } }
+.route-grooves path { fill: none; }
+.route-grooves .groove-rim { stroke: var(--groove-rim); stroke-width: 6; }
+.route-grooves .groove { stroke: var(--groove); stroke-width: 2; }
+.route-grooves .groove-catch { stroke: var(--groove-catch); stroke-width: 1; transform: translateY(1.5px); }
+.hero-routing .packet { top: 0; }
+
+/* Name tags, threaded on their branch like the timeline's. */
+.route-tag {
+  position: absolute; height: 28px; margin-top: -14px; padding: 0 10px; display: flex; align-items: center; border-radius: 6px; z-index: 1;
+  background: var(--raised); box-shadow: var(--badge); color: var(--ink-2); font-size: 13px; line-height: 1; font-weight: 450; white-space: nowrap;
+}
+.route-tag[data-bad] { color: var(--ink); }
+.route-port { margin-left: -8px; }
+:root:not([data-theme="dark"]) .route-tag { box-shadow: var(--badge-out); }
+@media (min-width: 1024px) { .route-tag { height: 32px; margin-top: -16px; padding: 0 12px; font-size: 15px; } }
+/* Tags and ports seat as the drawing reaches them. */
+.route-tag, .route-port { animation: route-seat var(--dur-slow) var(--ease-out) calc(var(--x, 0) * 900ms) both; }
+@keyframes route-seat { from { opacity: 0; scale: 0.9; } }
+
+/* The readout above Gallery's port: the hold's length, counting, then the cause seating beside it. */
+.route-readout { position: absolute; z-index: 1; display: flex; align-items: center; gap: 8px; transform: translate(-50%, -50%); }
+.route-badge, .route-badge[data-on] { position: static; height: 24px; padding: 0 8px; font-size: 12px; }
+.route-badge { transform: translateY(6px); }
+.route-badge[data-on] { transform: none; }
+.route-badge .packets-count { height: 16px; line-height: 16px; }
+.route-cause {
+  height: 24px; padding: 0 8px; display: flex; align-items: center; border-radius: 4px; white-space: nowrap;
+  background: var(--neutral); color: var(--ink); font-size: 12px; line-height: 1; font-weight: 450;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.route-cause[data-on] { opacity: 1; transform: none; }
+:root:not([data-theme="dark"]) .route-cause { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+@media (min-width: 600px) {
+  .route-badge, .route-badge[data-on], .route-cause { height: 28px; padding: 0 10px; font-size: 13px; }
+}
+@media (min-width: 1024px) {
+  .route-badge, .route-badge[data-on], .route-cause { height: 32px; padding: 0 12px; font-size: 15px; }
+  .route-badge .packets-count { height: 20px; line-height: 20px; }
+}
+html[data-still] :is(.route-grooves, .route-tag, .route-port) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .route-grooves, .route-tag, .route-port { animation: none; }
+  .route-cause, .route-badge { transition: none; }
+}
+/* Pulses in the routing hero are the strobe's dots: a lit round face in
+   the signal green with a soft glow, red once stuck. */
+.hero-routing .packet {
+  width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--c);
+  box-shadow: inset 0 1px 0 var(--face-edge), 0 0 12px 1px color-mix(in oklab, var(--c) 55%, transparent);
+}
+:root:not([data-theme="dark"]) .hero-routing .packet {
+  height: 14px; margin-top: -7px;
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--c);
+  box-shadow: inset 0 1px 0 var(--face-edge), 0 2px 4px -1px var(--face-drop);
+}
+@media (max-width: 599px) { .hero-routing .packet { width: 12px; height: 12px; margin-top: -6px; } }
+/* On white, the housings need their ring to read. */
+:root:not([data-theme="dark"]) .route-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }

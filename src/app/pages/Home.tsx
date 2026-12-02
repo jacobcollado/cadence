@@ -4,7 +4,7 @@ import { HowPipeline } from "../components/HowPipeline";
 import { ExampleRun, type Group } from "../components/ExampleRun";
 import { FrameTimeline } from "../components/FrameTimeline";
 import { TopBar } from "../components/TopBar";
-import { HeroPackets } from "../components/HeroPackets";
+import { HeroRouting } from "../components/HeroRouting";
 import { SignalLine } from "../components/SignalLine";
 import { VsLens } from "../components/VsLens";
 import { navigate } from "../lib";
@@ -66,7 +66,7 @@ export function Home() {
             </div>
           </div>
         </div>
-        <HeroPackets />
+        <HeroRouting />
       </section>
 
       <Reveal title="Same page, different frame rates">
