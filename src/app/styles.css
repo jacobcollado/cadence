@@ -3717,3 +3717,65 @@ html[data-still] .scope path { animation: none !important; stroke-dashoffset: 0;
 @media (prefers-reduced-motion: reduce) {
   .scope path { animation: none; stroke-dashoffset: 0; opacity: var(--rest); }
 }
+
+/* Hero, packets in the groove (HeroPackets.tsx): the signal line crosses the
+   hero and frames run along it as pulses of light. The rail draws its own
+   stretch of groove in the line's material, drawing in as the page's line
+   arrives; pulses run inside it under a port housing, where one sticks. */
+.hero-packets { width: 100%; }
+.packets-rail { position: relative; height: 120px; overflow: hidden; }
+@media (min-width: 1024px) { .packets-rail { height: 144px; } }
+.packets-groove {
+  position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px;
+  transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out);
+}
+.packets-rail[data-on] .packets-groove, html[data-still] .packets-groove { transform: none; }
+.packets-groove > span { position: absolute; left: 0; right: 0; }
+.pg-rim { top: 0; height: 6px; background: var(--groove-rim); }
+.pg-floor { top: 2px; height: 2px; background: var(--groove); }
+.pg-catch { top: 3.5px; height: 1px; background: var(--groove-catch); }
+
+/* A pulse: light running in the groove's floor, brightest at its head with
+   a tail fading behind it. Glows in dark; a crisp mark on white. */
+.packets-layer { position: absolute; inset: 0; pointer-events: none; }
+.packet {
+  --c: var(--signal);
+  position: absolute; left: 0; top: 50%; width: 22px; height: 4px; margin-top: -2px; border-radius: 2px;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--c) 45%, transparent) 40%, var(--c) 85%, color-mix(in oklab, var(--c), #fff 35%));
+  box-shadow: 0 0 10px 1px color-mix(in oklab, var(--c) 55%, transparent);
+  will-change: transform;
+}
+.packet[data-red] { --c: var(--bad); }
+:root:not([data-theme="dark"]) .packet { box-shadow: none; height: 2px; margin-top: -1px; background: linear-gradient(to right, transparent, var(--c) 60%); }
+
+/* The port housing: a raised connector clamped over the groove, like the
+   line's ports elsewhere, with the groove running through it as a pin.
+   While a pulse is stuck in it, the pin lights red. */
+.packets-port {
+  position: absolute; top: 50%; left: calc(var(--port) * 100%); width: 16px; height: 28px; margin-top: -14px; border-radius: 4px; z-index: 1;
+  background: var(--raised); box-shadow: var(--badge);
+}
+.packets-port::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--groove);
+  transition: background-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.packets-port[data-jam]::before { background: var(--bad); box-shadow: 0 0 8px 1px color-mix(in oklab, var(--bad) 60%, transparent); }
+:root:not([data-theme="dark"]) .packets-port { box-shadow: var(--badge-out); }
+
+/* The hold's length, on a badge above the housing, counting up a refresh
+   at a time (the digits flip upward) and staying once the jam clears. */
+.packets-badge {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; height: 28px; padding: 0 10px; display: flex; align-items: center; border-radius: 4px;
+  background: var(--raised); box-shadow: var(--badge); color: var(--bad); font-size: 13px; line-height: 1; font-weight: 450; white-space: nowrap;
+  opacity: 0; transform: translate(-50%, 6px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.packets-badge[data-on] { opacity: 1; transform: translate(-50%, 0); }
+.packets-count { position: relative; display: block; overflow: hidden; height: 16px; line-height: 16px; }
+.packets-count > span { display: block; }
+:root:not([data-theme="dark"]) .packets-badge { box-shadow: var(--badge-out); }
+@media (min-width: 1024px) { .packets-badge { height: 32px; padding: 0 12px; font-size: 15px; } .packets-count { height: 20px; line-height: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  .packets-groove { transform: none; transition: none; }
+  .packets-badge { transition: none; }
+}

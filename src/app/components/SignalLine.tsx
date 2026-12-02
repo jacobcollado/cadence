@@ -84,7 +84,10 @@ export function SignalLine() {
         // A thread (How it works) runs through its tags in order, then into
         // its track; the track, not the whole picture, takes the ports.
         const thread = a.dataset.signal === "thread";
-        const tags = thread ? [...a.querySelectorAll<HTMLElement>("[data-signal-tag]")].map((t) => box(t, host)) : [];
+        // A pass (the hero) is one tag the line runs straight through: the
+        // picture draws its own stretch of groove, so there are no ports.
+        const pass = a.dataset.signal === "pass";
+        const tags = thread || pass ? [...a.querySelectorAll<HTMLElement>("[data-signal-tag]")].map((t) => box(t, host)) : [];
         // Where the signal goes in: each lane's track for a fan, the track for
         // a thread, else the picture.
         const targets = fan ? [...a.querySelectorAll<HTMLElement>(".tl-row .tl-track")] : thread ? [a.querySelector<HTMLElement>(".tl-track") ?? a] : [a];
@@ -150,10 +153,10 @@ export function SignalLine() {
         for (const e of ins) if (e.tag) d += ` M${e.tag.right} ${e.y} L${e.l - PW / 2} ${e.y}`;
         // A thread: out of each tag into the next, and from the last into the track.
         tags.forEach((t, i) => {
-          const next = i + 1 < tags.length ? tags[i + 1].left : last.l - PW / 2;
-          d += ` M${t.right} ${last.y} L${next} ${last.y}`;
+          const next = i + 1 < tags.length ? tags[i + 1].left : pass ? null : last.l - PW / 2;
+          if (next !== null) d += ` M${t.right} ${last.y} L${next} ${last.y}`;
         });
-        for (const e of ins) ports.push({ x: e.l, y: e.y, side: "in" });
+        if (!pass) for (const e of ins) ports.push({ x: e.l, y: e.y, side: "in" });
         if (fan) {
           // Each lane's output runs from its track into its readout plate.
           for (const e of ins) {
@@ -162,6 +165,8 @@ export function SignalLine() {
             ports.push({ x: e.r, y: e.y, side: "out" });
           }
           exits = ins.map((e) => (e.plate ? { x: e.plate.right, y: e.y, port: false } : { x: e.r, y: e.y, port: true }));
+        } else if (pass && tags.length) {
+          exits = [{ x: tags[tags.length - 1].right, y: last.y, port: false }];
         } else {
           exits = [{ x: last.r, y: last.y, port: true }];
         }
