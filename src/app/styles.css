@@ -3919,3 +3919,30 @@ html[data-still] .harness-port { animation: none !important; }
 @media (max-width: 719px) {
   .hero-accordion { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
 }
+
+/* Hero, ripple (HeroRipple.tsx): a port at the center and the groove in
+   nested rounded rings around it; light circles each ring, and a stall
+   stops them and ripples red outward. Grooves and light are drawn by
+   script; the readout flanks the port (below the rings on phones). */
+.hero-ripple { width: 100%; }
+.ripple-rail { position: relative; height: 280px; }
+@media (min-width: 600px) { .ripple-rail { height: 340px; } }
+.ripple-y { position: absolute; left: 0; top: var(--cy, 50%); height: 0; width: 0; }
+.ripple-grooves { position: absolute; inset: 0; overflow: visible; }
+.ripple-port { margin-left: -8px; }
+:root:not([data-theme="dark"]) .ripple-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+.ripple-readout {
+  position: absolute; z-index: 1; width: 440px; transform: translate(-50%, -50%);
+  display: grid; grid-template-columns: 1fr 32px 1fr; align-items: center;
+}
+.ripple-readout[data-below] { width: 360px; transform: translate(-50%, 0); grid-template-columns: 1fr 8px 1fr; }
+.ripple-side { display: flex; align-items: center; gap: 8px; }
+.ripple-side:first-child { justify-content: flex-end; }
+.ripple-readout .packets-badge { position: static; }
+.ripple-readout[data-on] .packets-badge, .ripple-readout[data-on] .harness-name { opacity: 1; transform: none; }
+@media (max-width: 719px) {
+  .hero-ripple { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+}
+/* Below the rings (phones) the readout is one centered row, not flanking. */
+.ripple-readout[data-below] { display: flex; justify-content: center; gap: 8px; }
+.ripple-readout[data-below] > :nth-child(2) { display: none; }
