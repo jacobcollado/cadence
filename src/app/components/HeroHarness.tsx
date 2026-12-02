@@ -49,13 +49,14 @@ function route(pts: [number, number][]): string {
 /** The bundle's layout for a rail of this size. */
 function layout(w: number, h: number): Geo {
   const narrow = w < 600;
+  const bleed = innerWidth < 720;
   const n = narrow ? 5 : 6;
   const s = narrow ? 14 : 20;
   const half = ((n - 1) / 2) * s;
   const yc = Math.round(h / 2);
   const drop = narrow ? 72 : 120;
   const yA = yc - drop / 2, yB = yc + drop / 2;
-  const f = narrow ? 16 : 32, g = w - f;
+  const f = bleed ? -R : narrow ? 16 : 32, g = w - f;
   const b1 = Math.round(w * (narrow ? 0.14 : 0.18)), b2 = Math.round(w * (narrow ? 0.86 : 0.82)) - (n - 1) * s;
   const cx = Math.round((b1 + (n - 1) * s + b2) / 2);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -68,7 +69,11 @@ function layout(w: number, h: number): Geo {
     // Down: the top groove is on the outside of the turn, so it turns last;
     // up again: the bottom groove is outside, so it turns last.
     const down = b1 + (n - 1 - i) * s, up = b2 + i * s;
-    const d = route([[0, yc], [f, yc], [f, top], [down, top], [down, bot], [up, bot], [up, top], [g, top], [g, yc], [w, yc]]);
+    // Full bleed (phones, where the page's line is off): every groove runs
+    // straight off the screen's edges instead of gathering into a trunk.
+    const d = bleed
+      ? route([[0, top], [down, top], [down, bot], [up, bot], [up, top], [w, top]])
+      : route([[0, yc], [f, yc], [f, top], [down, top], [down, bot], [up, bot], [up, top], [g, top], [g, yc], [w, yc]]);
     ds.push(d);
     svg.setAttribute("d", d);
     const len = svg.getTotalLength();

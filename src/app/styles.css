@@ -3895,3 +3895,8 @@ html[data-still] .harness-port { animation: none !important; }
 /* The section's name seats with the count, not before it. */
 .harness-name { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
 .harness-readout:has(.route-badge[data-on]) .harness-name { opacity: 1; transform: none; }
+/* Phones: the harness runs edge to edge, its trunk entering and leaving at
+   the screen's edges (the page's signal line is off here, so nothing meets it). */
+@media (max-width: 719px) {
+  .hero-harness { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+}
