@@ -3558,3 +3558,397 @@ html[data-still] .stall-glow { animation: none !important; }
 .rep-fold-btn svg { flex: none; color: var(--ink-3); transition: transform var(--dur-slow) var(--ease-out); }
 .rep-fold-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
 .rep-part[data-open] .disclosure-body > div > .card { margin-top: 8px; }
+
+/* How it works, carried by the signal line (HowPipeline.tsx): the groove runs
+   straight across the section, through a socket where <Cadence /> seats,
+   one where ?perf seats, and into the frame track. Every stage is one
+   height with its content centered, so badges and track share the line's
+   height. Titles centered under each stop. On phones, where the line is
+   off, the stops stack. */
+.pipe.thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.pipe.thread::before { content: none; }
+@media (min-width: 720px) {
+  .pipe.thread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 0; }
+}
+.thread-step { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.thread-step > .how-title, .thread-step > .meta { padding: 0 16px; }
+.thread-stage { width: 100%; height: 104px; display: flex; align-items: center; justify-content: center; }
+@media (min-width: 1024px) { .thread-stage { height: 120px; } }
+/* The track's section names hang under it, so the track itself sits on the
+   stage's center, where the line runs. */
+.thread .pipe-tl { position: relative; }
+.thread .pipe-groups { position: absolute; left: 0; right: 0; top: calc(100% + 8px); }
+
+/* A socket: the place a badge will go, as the dashed outline the site uses
+   for something waiting. The badge drops into it as the groove arrives and
+   the outline gives way to it. */
+.thread-socket {
+  display: inline-flex; border-radius: 4px;
+  outline: 1px dashed var(--ring-firm); outline-offset: -1px;
+  transition: outline-color var(--dur-base) var(--ease-out);
+}
+.thread-socket[data-seated] { outline-color: transparent; transition-delay: 120ms; }
+.thread .pipe-probe, .thread .pipe-perf {
+  position: static; height: 28px; padding: 0 10px; display: flex; align-items: center; border-radius: 4px;
+  opacity: 0; transform: translateY(-14px) scale(0.96);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.thread-socket[data-seated] > * { opacity: 1; transform: none; }
+@media (min-width: 1024px) {
+  .thread .pipe-probe, .thread .pipe-perf { height: 32px; padding: 0 12px; font-size: 13px; }
+}
+.thread-step > .meta { text-wrap: balance; }
+/* Phones: no line to share, so each stop takes only its own height and the
+   track's names sit in flow under it. */
+@media (max-width: 719px) {
+  .thread-stage { height: auto; }
+  .thread .pipe-groups { position: static; margin-top: 8px; }
+}
+
+/* Same page, different frame rates, as a strobe (FrameTimeline.tsx): in each
+   lane one dot glides at the same speed but is drawn only when the device
+   delivers a frame. Each draw flares, holds for as long as that frame was
+   on screen, then fades to an afterimage, smaller and dimmer, so the newest
+   draw reads as the moving dot and the rest as its trail. Problems stay
+   brightest: on-time ghosts fade furthest, a late one less, a freeze's
+   barely. No refresh grid: the spacing of the trail is the reading. */
+.tl .tl-lane.strobe { background: none; }
+.strobe-ghost {
+  --fill: var(--signal); --rest: 0.32; --shrink: 0.62; --fade: 900ms;
+  --dot: 16px;
+  position: absolute; top: 50%; left: calc(100% * (var(--at) + 0.5) / var(--slots));
+  width: var(--dot); height: var(--dot); border-radius: 50%;
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--fill);
+  box-shadow: inset 0 1px 0 var(--face-edge), 0 0 12px 1px color-mix(in oklab, var(--fill) 55%, transparent);
+  opacity: 0; transform: translate(-50%, -50%);
+}
+@supports (width: round(down, 1px, 1px)) {
+  .strobe-ghost { left: calc((var(--at) + 0.5) * var(--unit)); --dot: min(16px, round(down, calc(var(--unit) * 0.66), 2px)); }
+  .strobe-ms { left: calc(var(--mid) * var(--unit)); }
+}
+.strobe-ghost[data-tier="late"] { --fill: var(--warn); --rest: 0.6; --shrink: 0.8; }
+.strobe-ghost[data-tier="freeze"] { --fill: var(--bad); --rest: 0.95; --shrink: 1; --fade: 1600ms; }
+.tl[data-play] .strobe-ghost {
+  animation:
+    strobe-draw 1ms linear var(--t) forwards,
+    strobe-fade var(--fade) var(--ease-out) calc(var(--t) + var(--d)) forwards;
+}
+/* The last draw stays lit: it's where the dot is now. */
+.tl[data-play] .strobe-ghost[data-last] { animation: strobe-draw 1ms linear var(--t) forwards; }
+@keyframes strobe-draw { to { opacity: 1; } }
+@keyframes strobe-fade {
+  from { opacity: 1; transform: translate(-50%, -50%); }
+  to { opacity: var(--rest); transform: translate(-50%, -50%) scale(var(--shrink)); }
+}
+/* Light mode: light can't glow on white, so ghosts are solid colored marks
+   with the frames' short shadow, and fade a step less to stay visible. */
+:root:not([data-theme="dark"]) .strobe-ghost { box-shadow: inset 0 1px 0 var(--face-edge), 0 2px 4px -1px var(--face-drop); --rest: 0.4; }
+:root:not([data-theme="dark"]) .strobe-ghost[data-tier="late"] { --rest: 0.7; }
+:root:not([data-theme="dark"]) .strobe-ghost[data-tier="freeze"] { --rest: 1; }
+
+/* The hang's length, in the gap the dot jumped across, rising in as the dot lands. */
+.strobe-ms {
+  position: absolute; top: 50%; left: calc(100% * var(--mid) / var(--slots));
+  font-size: 12px; line-height: 16px; font-weight: 450; color: var(--bad); white-space: nowrap;
+  opacity: 0; transform: translate(-50%, calc(-50% + 6px));
+}
+.tl[data-play] .strobe-ms { animation: strobe-ms var(--dur-slow) var(--ease-out) var(--t) forwards; }
+@keyframes strobe-ms { to { opacity: 1; transform: translate(-50%, -50%); } }
+@media (min-width: 1024px) { .rails .strobe-ms { font-size: 13px; } }
+
+/* Finished at rest: the intro already played, or reduced motion. */
+html[data-still] .strobe-ghost, html[data-still] .strobe-ms { animation: none !important; }
+html[data-still] .strobe-ghost { opacity: var(--rest); transform: translate(-50%, -50%) scale(var(--shrink)); }
+html[data-still] .strobe-ghost[data-last] { opacity: 1; transform: translate(-50%, -50%); }
+html[data-still] .strobe-ms { opacity: 1; transform: translate(-50%, -50%); }
+@media (prefers-reduced-motion: reduce) {
+  .strobe-ghost, .tl[data-play] .strobe-ghost { animation: none; opacity: var(--rest); transform: translate(-50%, -50%) scale(var(--shrink)); }
+  .strobe-ghost[data-last], .tl[data-play] .strobe-ghost[data-last] { opacity: 1; transform: translate(-50%, -50%); }
+  .strobe-ms, .tl[data-play] .strobe-ms { animation: none; opacity: 1; transform: translate(-50%, -50%); }
+}
+/* A trail of dots needs less height than bars did: the lane is as tall as
+   its readout plate (48px with its padding) on desktop. */
+.tl { --lane-h: 28px; }
+@media (min-width: 1024px) { .tl { --lane-h: 32px; } }
+
+/* Hero, the scope (HeroScope.tsx): the frame clock as a phosphor trace in
+   the hero's well. Each segment draws in behind the record head over its
+   own duration, flares, then decays to a trace; the freeze's held level is
+   red and stays bright. Dark mode glows; light mode, where light can't glow
+   on white, draws a crisp line that fades a step less. */
+.scope-lane { background: none !important; }
+.scope { position: absolute; inset: 0; overflow: visible; }
+.scope g { --ink-c: var(--signal); --rest: 0.38; --decay: 1800ms; }
+.scope g[data-tier="freeze"] { --ink-c: var(--bad); --rest: 1; --decay: 1ms; }
+.scope path {
+  fill: none; stroke: var(--ink-c); stroke-width: 2.5; stroke-linecap: square; stroke-linejoin: miter;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--ink-c) 70%, transparent));
+}
+.scope-run { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.scope-edge { opacity: 0; }
+.scope-run {
+  animation:
+    scope-draw var(--d) linear var(--t) forwards,
+    scope-decay var(--decay) var(--ease-out) calc(var(--t) + var(--d)) forwards;
+}
+.scope-edge {
+  animation:
+    scope-on 1ms linear var(--t) forwards,
+    scope-decay var(--decay) var(--ease-out) calc(var(--t) + var(--d)) forwards;
+}
+@keyframes scope-draw { from { stroke-dashoffset: 1; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes scope-on { to { opacity: 1; } }
+@keyframes scope-decay { from { opacity: 1; } to { opacity: var(--rest); } }
+:root:not([data-theme="dark"]) .scope path { filter: none; }
+:root:not([data-theme="dark"]) .scope g { --rest: 0.45; }
+:root:not([data-theme="dark"]) .scope g[data-tier="freeze"] { --rest: 1; }
+@media (min-width: 1024px) { .scope path { stroke-width: 3; } }
+
+/* The freeze's counter, over the held level on the side away from the trace. */
+.scope-ms {
+  position: absolute; transform: translate(-50%, calc(-100% - 10px));
+  font-size: 14px; line-height: 20px; font-weight: 450; color: var(--bad); white-space: nowrap;
+}
+.scope-ms[data-below] { transform: translate(-50%, 10px); }
+@media (min-width: 1024px) { .rails .scope-ms { font-size: 15px; } }
+
+/* Finished at rest: intro already played, or reduced motion. */
+html[data-still] .scope path { animation: none !important; stroke-dashoffset: 0; opacity: var(--rest); }
+@media (prefers-reduced-motion: reduce) {
+  .scope path { animation: none; stroke-dashoffset: 0; opacity: var(--rest); }
+}
+
+/* Hero, packets in the groove (HeroPackets.tsx): the signal line crosses the
+   hero and frames run along it as pulses of light. The rail draws its own
+   stretch of groove in the line's material, drawing in as the page's line
+   arrives; pulses run inside it under a port housing, where one sticks. */
+.hero-packets { width: 100%; }
+.packets-rail { position: relative; height: 120px; overflow: hidden; }
+@media (min-width: 1024px) { .packets-rail { height: 144px; } }
+.packets-groove {
+  position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px;
+  transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out);
+}
+.packets-rail[data-on] .packets-groove, html[data-still] .packets-groove { transform: none; }
+.packets-groove > span { position: absolute; left: 0; right: 0; }
+.pg-rim { top: 0; height: 6px; background: var(--groove-rim); }
+.pg-floor { top: 2px; height: 2px; background: var(--groove); }
+.pg-catch { top: 3.5px; height: 1px; background: var(--groove-catch); }
+
+/* A pulse: light running in the groove's floor, brightest at its head with
+   a tail fading behind it. Glows in dark; a crisp mark on white. */
+.packets-layer { position: absolute; inset: 0; pointer-events: none; }
+.packet {
+  --c: var(--signal);
+  position: absolute; left: 0; top: 50%; width: 22px; height: 4px; margin-top: -2px; border-radius: 2px;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--c) 45%, transparent) 40%, var(--c) 85%, color-mix(in oklab, var(--c), #fff 35%));
+  box-shadow: 0 0 10px 1px color-mix(in oklab, var(--c) 55%, transparent);
+  will-change: transform;
+}
+.packet[data-red] { --c: var(--bad); }
+:root:not([data-theme="dark"]) .packet { box-shadow: none; height: 2px; margin-top: -1px; background: linear-gradient(to right, transparent, var(--c) 60%); }
+
+/* The port housing: a raised connector clamped over the groove, like the
+   line's ports elsewhere, with the groove running through it as a pin.
+   While a pulse is stuck in it, the pin lights red. */
+.packets-port {
+  position: absolute; top: 50%; left: calc(var(--port) * 100%); width: 16px; height: 28px; margin-top: -14px; border-radius: 4px; z-index: 1;
+  background: var(--raised); box-shadow: var(--badge);
+}
+.packets-port::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--groove);
+  transition: background-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.packets-port[data-jam]::before { background: var(--bad); box-shadow: 0 0 8px 1px color-mix(in oklab, var(--bad) 60%, transparent); }
+:root:not([data-theme="dark"]) .packets-port { box-shadow: var(--badge-out); }
+
+/* The hold's length, on a badge above the housing, counting up a refresh
+   at a time (the digits flip upward) and staying once the jam clears. */
+.packets-badge {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; height: 28px; padding: 0 10px; display: flex; align-items: center; border-radius: 4px;
+  background: var(--raised); box-shadow: var(--badge); color: var(--bad); font-size: 13px; line-height: 1; font-weight: 450; white-space: nowrap;
+  opacity: 0; transform: translate(-50%, 6px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.packets-badge[data-on] { opacity: 1; transform: translate(-50%, 0); }
+.packets-count { position: relative; display: block; overflow: hidden; height: 16px; line-height: 16px; }
+.packets-count > span { display: block; }
+:root:not([data-theme="dark"]) .packets-badge { box-shadow: var(--badge-out); }
+@media (min-width: 1024px) { .packets-badge { height: 32px; padding: 0 12px; font-size: 15px; } .packets-count { height: 20px; line-height: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  .packets-groove { transform: none; transition: none; }
+  .packets-badge { transition: none; }
+}
+
+/* Hero, section routing (HeroRouting.tsx): the page's line fans out into
+   one groove per section, each through its name tag and a port housing,
+   and gathers back into one on the right. Pulses run down every branch;
+   Gallery's port jams. The grooves draw in left to right as the line
+   arrives, and tags and ports seat as the drawing reaches them. */
+.hero-routing { width: 100%; }
+.route-rail { position: relative; height: 200px; }
+@media (min-width: 600px) { .route-rail { height: 240px; } }
+.route-grooves { position: absolute; inset: 0; overflow: visible; animation: route-draw 900ms var(--ease-in-out) both; }
+@keyframes route-draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px -12px -12px -12px); } }
+.route-grooves path { fill: none; }
+.route-grooves .groove-rim { stroke: var(--groove-rim); stroke-width: 6; }
+.route-grooves .groove { stroke: var(--groove); stroke-width: 2; }
+.route-grooves .groove-catch { stroke: var(--groove-catch); stroke-width: 1; transform: translateY(1.5px); }
+.hero-routing .packet { top: 0; }
+
+/* Name tags, threaded on their branch like the timeline's. */
+.route-tag {
+  position: absolute; height: 28px; margin-top: -14px; padding: 0 10px; display: flex; align-items: center; border-radius: 6px; z-index: 1;
+  background: var(--raised); box-shadow: var(--badge); color: var(--ink-2); font-size: 13px; line-height: 1; font-weight: 450; white-space: nowrap;
+}
+.route-tag[data-bad] { color: var(--ink); }
+.route-port { margin-left: -8px; }
+:root:not([data-theme="dark"]) .route-tag { box-shadow: var(--badge-out); }
+@media (min-width: 1024px) { .route-tag { height: 32px; margin-top: -16px; padding: 0 12px; font-size: 15px; } }
+/* Tags and ports seat as the drawing reaches them. */
+.route-tag, .route-port { animation: route-seat var(--dur-slow) var(--ease-out) calc(var(--x, 0) * 900ms) both; }
+@keyframes route-seat { from { opacity: 0; scale: 0.9; } }
+
+/* The readout above Gallery's port: the hold's length, counting, then the cause seating beside it. */
+.route-readout { position: absolute; z-index: 1; display: flex; align-items: center; gap: 8px; transform: translate(-50%, -50%); }
+.route-badge, .route-badge[data-on] { position: static; height: 24px; padding: 0 8px; font-size: 12px; }
+.route-badge { transform: translateY(6px); }
+.route-badge[data-on] { transform: none; }
+.route-badge .packets-count { height: 16px; line-height: 16px; }
+.route-cause {
+  height: 24px; padding: 0 8px; display: flex; align-items: center; border-radius: 4px; white-space: nowrap;
+  background: var(--neutral); color: var(--ink); font-size: 12px; line-height: 1; font-weight: 450;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 15%, transparent), inset 0 0 0 1px var(--ring), 0 1px 1px color-mix(in oklab, var(--face-drop) 60%, transparent);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.route-cause[data-on] { opacity: 1; transform: none; }
+:root:not([data-theme="dark"]) .route-cause { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+@media (min-width: 600px) {
+  .route-badge, .route-badge[data-on], .route-cause { height: 28px; padding: 0 10px; font-size: 13px; }
+}
+@media (min-width: 1024px) {
+  .route-badge, .route-badge[data-on], .route-cause { height: 32px; padding: 0 12px; font-size: 15px; }
+  .route-badge .packets-count { height: 20px; line-height: 20px; }
+}
+html[data-still] :is(.route-grooves, .route-tag, .route-port) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .route-grooves, .route-tag, .route-port { animation: none; }
+  .route-cause, .route-badge { transition: none; }
+}
+/* Pulses in the routing hero are the strobe's dots: a lit round face in
+   the signal green with a soft glow, red once stuck. */
+.hero-routing .packet {
+  width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--c);
+  box-shadow: inset 0 1px 0 var(--face-edge), 0 0 12px 1px color-mix(in oklab, var(--c) 55%, transparent);
+}
+:root:not([data-theme="dark"]) .hero-routing .packet {
+  height: 14px; margin-top: -7px;
+  background: linear-gradient(to bottom, var(--face-hi), transparent 55%, var(--face-lo)), var(--c);
+  box-shadow: inset 0 1px 0 var(--face-edge), 0 2px 4px -1px var(--face-drop);
+}
+@media (max-width: 599px) { .hero-routing .packet { width: 12px; height: 12px; margin-top: -6px; } }
+/* On white, the housings need their ring to read. */
+:root:not([data-theme="dark"]) .route-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+/* Blended into the grooves: dots small enough to ride inside the channel,
+   with a softer glow, so they read as light in the line, not beads on it. */
+.hero-routing .packet, :root:not([data-theme="dark"]) .hero-routing .packet { width: 10px; height: 10px; margin-top: -5px; }
+.hero-routing .packet { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 60%, transparent), 0 0 8px color-mix(in oklab, var(--c) 40%, transparent); }
+:root:not([data-theme="dark"]) .hero-routing .packet { box-shadow: inset 0 1px 0 var(--face-edge), 0 1px 2px var(--face-drop); }
+@media (max-width: 599px) { .hero-routing .packet, :root:not([data-theme="dark"]) .hero-routing .packet { width: 8px; height: 8px; margin-top: -4px; } }
+
+/* Hero, the light harness (HeroHarness.tsx): a small bundle of grooves
+   crossing the hero with staggered right-angle steps, light streaming
+   through them as soft streaks (drawn on a canvas), one connector housing
+   clamped across the bundle, and the jam's readout seated on it. */
+.hero-harness { width: 100%; }
+.harness-rail { position: relative; height: 228px; }
+@media (min-width: 600px) { .harness-rail { height: 300px; } }
+.harness-light { position: absolute; inset: 0; pointer-events: none; }
+.harness-port {
+  position: absolute; z-index: 1; width: 20px; margin-left: -10px; border-radius: 4px;
+  height: calc(var(--n) * var(--s));
+  background: var(--raised); box-shadow: var(--badge);
+  animation: route-seat var(--dur-slow) var(--ease-out) calc(var(--x, 0) * 900ms) both;
+}
+:root:not([data-theme="dark"]) .harness-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+/* A pin per groove: the groove's floor carried through the housing. */
+.harness-pins {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom,
+    transparent 0, transparent calc(var(--s) / 2 - 1px),
+    var(--groove) calc(var(--s) / 2 - 1px), var(--groove) calc(var(--s) / 2 + 1px),
+    transparent calc(var(--s) / 2 + 1px), transparent var(--s));
+}
+.harness-pin {
+  position: absolute; left: 0; right: 0; height: 2px; background: var(--bad); opacity: 0;
+  box-shadow: 0 0 8px 1px color-mix(in oklab, var(--bad) 60%, transparent);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.harness-pin[data-on] { opacity: 1; }
+.harness-readout { position: absolute; z-index: 1; display: flex; align-items: center; gap: 8px; transform: translate(-50%, -100%); }
+.harness-readout[data-below] { transform: translate(-50%, 0); }
+.harness-name { position: static; margin: 0; animation: none; color: var(--ink); }
+html[data-still] .harness-port { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .harness-port { animation: none; } }
+/* The section's name seats with the count, not before it. */
+.harness-name { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.harness-readout:has(.route-badge[data-on]) .harness-name { opacity: 1; transform: none; }
+/* Phones: the harness runs edge to edge, its trunk entering and leaving at
+   the screen's edges (the page's signal line is off here, so nothing meets it). */
+@media (max-width: 719px) {
+  .hero-harness { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+}
+
+/* Hero, the accordion (HeroAccordion.tsx): one line of the page's groove
+   with a port housing two-thirds along; light drifts through it, and when
+   Gallery stalls the line behind the port folds into switchbacks, glowing
+   red, until it springs straight. The groove and light are drawn by script;
+   the readout sits right of the port, above the line (below it on phones). */
+.hero-accordion { width: 100%; }
+.accordion-rail { position: relative; height: 200px; }
+@media (min-width: 600px) { .accordion-rail { height: 240px; } }
+.accordion-groove { position: absolute; inset: 0; overflow: visible; }
+.accordion-port { margin-left: -8px; }
+:root:not([data-theme="dark"]) .accordion-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+.accordion-readout { position: absolute; z-index: 1; display: flex; align-items: center; gap: 8px; transform: translateY(-100%); }
+@media (max-width: 599px) { .accordion-readout { transform: translateX(-50%); } }
+.accordion-readout .packets-badge { position: static; }
+.accordion-readout[data-on] .packets-badge, .accordion-readout[data-on] .harness-name { opacity: 1; transform: none; }
+@media (max-width: 719px) {
+  .hero-accordion { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+}
+
+/* Hero, ripple (HeroRipple.tsx): a port at the center and the groove in
+   nested rounded rings around it; light circles each ring, and a stall
+   stops them and ripples red outward. Grooves and light are drawn by
+   script; the readout flanks the port (below the rings on phones). */
+.hero-ripple { width: 100%; }
+.ripple-rail { position: relative; height: 280px; }
+@media (min-width: 600px) { .ripple-rail { height: 340px; } }
+.ripple-y { position: absolute; left: 0; top: var(--cy, 50%); height: 0; width: 0; }
+.ripple-grooves { position: absolute; inset: 0; overflow: visible; }
+.ripple-port { margin-left: -8px; }
+:root:not([data-theme="dark"]) .ripple-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+.ripple-readout {
+  position: absolute; z-index: 1; width: 440px; transform: translate(-50%, -50%);
+  display: grid; grid-template-columns: 1fr 32px 1fr; align-items: center;
+}
+.ripple-readout[data-below] { width: 360px; transform: translate(-50%, 0); grid-template-columns: 1fr 8px 1fr; }
+.ripple-side { display: flex; align-items: center; gap: 8px; }
+.ripple-side:first-child { justify-content: flex-end; }
+.ripple-readout .packets-badge { position: static; }
+.ripple-readout[data-on] .packets-badge, .ripple-readout[data-on] .harness-name { opacity: 1; transform: none; }
+@media (max-width: 719px) {
+  .hero-ripple { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+}
+/* Below the rings (phones) the readout is one centered row, not flanking. */
+.ripple-readout[data-below] { display: flex; justify-content: center; gap: 8px; }
+.ripple-readout[data-below] > :nth-child(2) { display: none; }
+/* Wide: one row centered on the rings, the port inline between the
+   section and the count. */
+.ripple-readout:not([data-below]) { width: auto; display: flex; gap: 8px; }
+.ripple-port-inline { position: relative; top: auto; left: auto; margin: 0; flex: none; }
+:root:not([data-theme="dark"]) .ripple-port-inline { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+.ripple-readout:not([data-on]) .ripple-port-inline { opacity: 0; }

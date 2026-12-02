@@ -3,14 +3,15 @@ import { introStill } from "../../shared/motion";
 import { DeviceIcon, type Device } from "./DeviceIcon";
 import { CountUp, useNarrow } from "./ui";
 
-// Half a second of the same scroll on three devices, drawn as a profiler's
-// frame track: each frame is a block as long as it took, laid end to end on
-// one time axis, over a faint grid of 16.7 ms refreshes. The laptop's frames
-// fill one cell each; a phone's stretch across two or more, so the same half
-// second holds fewer of them. On time is gray, late amber, a freeze (50 ms
-// or more) red, with its length written on it. The first time the rows come
-// into view, the frames record in left to right, each taking as long as it
-// lasted (slowed down so the difference can be seen).
+// Half a second of the same scroll on three devices, as a strobe: one dot
+// glides across each lane at the same speed, but is only drawn when that
+// device delivers a frame, and every draw leaves a phosphor afterimage. The
+// laptop leaves a dense, even trail; a phone's thins where frames run late;
+// in a freeze the dot hangs, then jumps, and the hang is named in the gap.
+// On time is green, late amber, a freeze (50 ms or more) red; problems stay
+// brightest once the trail has faded. The first time the rows come into
+// view, the trail draws left to right in real order (slowed down so the
+// difference can be seen).
 
 const SPAN = 500;               // ms shown
 const BUDGET = 1000 / 60;       // one refresh at 60 Hz
@@ -88,20 +89,28 @@ export function FrameTimeline() {
             <span className="frames-icon"><DeviceIcon device={row.device} /></span>
             <span className="frames-device">{row.name}</span>
           </div>
-          <div className="tl-lanebox"><div className="tl-track" aria-hidden="true" style={{ "--slots": slots } as CSSProperties}><div className="tl-lane">
-            {row.frames.filter((f) => f.at < slots).map((f) => ({ ...f, slots: Math.min(f.slots, slots - f.at) })).map((f) => (
+          <div className="tl-lanebox"><div className="tl-track" aria-hidden="true" style={{ "--slots": slots } as CSSProperties}><div className="tl-lane strobe">
+            {row.frames.filter((f) => f.at < slots).map((f, i, all) => ({ ...f, slots: Math.min(f.slots, slots - f.at), last: i === all.length - 1 })).map((f) => (
               <span
                 key={f.at}
-                className="tl-frame"
+                className="strobe-ghost"
                 data-tier={tier(f.slots)}
+                data-last={f.last || undefined}
                 style={{
                   "--at": f.at,
-                  "--n": f.slots,
                   "--t": `${LEAD + f.at * BUDGET * SLOW}ms`,
                   "--d": `${f.slots * BUDGET * SLOW}ms`,
                 } as CSSProperties}
+              />
+            ))}
+            {/* The hang, named in the gap the shape jumped across. */}
+            {row.frames.filter((f) => f.slots >= 3 && f.at + f.slots < slots).map((f) => (
+              <span
+                key={`ms${f.at}`}
+                className="strobe-ms num"
+                style={{ "--mid": f.at + 0.5 + f.slots / 2, "--t": `${LEAD + (f.at + f.slots) * BUDGET * SLOW}ms` } as CSSProperties}
               >
-                {f.slots >= 3 && <span className="tl-ms num">{Math.round(f.slots * BUDGET)} ms</span>}
+                {Math.round(f.slots * BUDGET)} ms
               </span>
             ))}
           </div></div></div>

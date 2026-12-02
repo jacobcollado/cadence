@@ -81,8 +81,17 @@ export function SignalLine() {
       let exits: { x: number; y: number; port: boolean; down?: boolean }[] = [];
       for (const a of anchors()) {
         const fan = a.dataset.signal === "fan";
-        // Where the signal goes in: each lane's track for a fan, else the picture.
-        const ins = (fan ? [...a.querySelectorAll<HTMLElement>(".tl-row .tl-track")] : [a]).map((el) => {
+        // A thread (How it works) runs through its tags in order, then into
+        // its track; the track, not the whole picture, takes the ports.
+        const thread = a.dataset.signal === "thread";
+        // A pass (the hero) is one tag the line runs straight through: the
+        // picture draws its own stretch of groove, so there are no ports.
+        const pass = a.dataset.signal === "pass";
+        const tags = thread || pass ? [...a.querySelectorAll<HTMLElement>("[data-signal-tag]")].map((t) => box(t, host)) : [];
+        // Where the signal goes in: each lane's track for a fan, the track for
+        // a thread, else the picture.
+        const targets = fan ? [...a.querySelectorAll<HTMLElement>(".tl-row .tl-track")] : thread ? [a.querySelector<HTMLElement>(".tl-track") ?? a] : [a];
+        const ins = targets.map((el) => {
           const r = box(el, host);
           const yEl = el.matches(".tl-track") ? el : el.querySelector<HTMLElement>("[data-signal-y], .tl-track") ?? el;
           const yr = box(yEl, host);
@@ -105,7 +114,7 @@ export function SignalLine() {
         const fromTop = !fan && a.dataset.signalIn === "top";
         // A branch runs to its tag where there is one, else to the lane's port.
         const reach = (e: (typeof ins)[number]) => (e.tag ? e.tag.left : e.l - PW / 2);
-        const end: Pt = [reach(last), last.y];
+        const end: Pt = [tags.length ? tags[0].left : reach(last), last.y];
         let d: string;
         const ports: Port[] = exits.filter((e) => e.port).map((e) => ({ x: e.x, y: e.y, side: "out" as const, top: e.down }));
         if (fromTop) {
@@ -142,7 +151,12 @@ export function SignalLine() {
         }
         // Out of each tag's far side and on into its lane.
         for (const e of ins) if (e.tag) d += ` M${e.tag.right} ${e.y} L${e.l - PW / 2} ${e.y}`;
-        for (const e of ins) ports.push({ x: e.l, y: e.y, side: "in" });
+        // A thread: out of each tag into the next, and from the last into the track.
+        tags.forEach((t, i) => {
+          const next = i + 1 < tags.length ? tags[i + 1].left : pass ? null : last.l - PW / 2;
+          if (next !== null) d += ` M${t.right} ${last.y} L${next} ${last.y}`;
+        });
+        if (!pass) for (const e of ins) ports.push({ x: e.l, y: e.y, side: "in" });
         if (fan) {
           // Each lane's output runs from its track into its readout plate.
           for (const e of ins) {
@@ -151,6 +165,8 @@ export function SignalLine() {
             ports.push({ x: e.r, y: e.y, side: "out" });
           }
           exits = ins.map((e) => (e.plate ? { x: e.plate.right, y: e.y, port: false } : { x: e.r, y: e.y, port: true }));
+        } else if (pass && tags.length) {
+          exits = [{ x: tags[tags.length - 1].right, y: last.y, port: false }];
         } else {
           exits = [{ x: last.r, y: last.y, port: true }];
         }
