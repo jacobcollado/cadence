@@ -23,7 +23,8 @@ const BAD = 1;
 const CAUSE = "Forced layout";
 
 const BEAT = 150;     // ms between pulses on a branch: one refresh, slowed
-const LEN = 14;       // a pulse's diameter, px
+const LEN = 10;       // a pulse's diameter, px
+const FADE = 28;      // px over which a pulse fades in after its tag and out before the merge
 const GAP = 26;       // head-to-head spacing when pulses bunch up
 const JAM_AT = 1500;  // ms into the flow before Gallery's port jams
 const STEP = 200;     // ms per refresh while stuck (five of them, to 83 ms)
@@ -105,7 +106,7 @@ export function HeroRouting() {
       const stopAt = g.port - PW / 2;
       t += dt;
       lanes.forEach((lane, i) => {
-        const start = g.tagR[i] + 4;
+        const start = g.tagR[i];
         while (t >= next[i]) { lane.push({ x: start + v * (t - next[i]) }); next[i] += BEAT; }
         let ahead: Pulse | null = null;
         for (const q of lane) { // oldest (furthest) first
@@ -130,10 +131,11 @@ export function HeroRouting() {
         for (const q of lane) {
           if (!q.el) { q.el = document.createElement("span"); q.el.className = "packet"; lay.appendChild(q.el); }
           // Each pulse starts at its tag and runs out under the merge's corner.
+          // Each pulse rises out of its tag and sinks before the merge's corner.
           const x0 = q.x - LEN;
-          const clipL = Math.max(0, g.tagR[i] + 2 - x0), clipR = Math.max(0, q.x - (g.merge - R));
+          const fin = (x0 - g.tagR[i]) / FADE, fout = (g.merge - R - q.x) / FADE;
           q.el.style.transform = `translate(${x0.toFixed(1)}px, ${g.ys[i]}px)`;
-          q.el.style.clipPath = clipL || clipR ? `inset(-12px ${clipR}px -12px ${clipL}px)` : "";
+          q.el.style.opacity = Math.max(0, Math.min(1, fin, fout)).toFixed(2);
           if (q.red && !q.el.dataset.red) q.el.dataset.red = "";
         }
       });

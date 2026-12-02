@@ -3851,3 +3851,9 @@ html[data-still] :is(.route-grooves, .route-tag, .route-port) { animation: none 
 @media (max-width: 599px) { .hero-routing .packet { width: 12px; height: 12px; margin-top: -6px; } }
 /* On white, the housings need their ring to read. */
 :root:not([data-theme="dark"]) .route-port { box-shadow: inset 0 0 0 1px var(--ring), var(--badge-out); }
+/* Blended into the grooves: dots small enough to ride inside the channel,
+   with a softer glow, so they read as light in the line, not beads on it. */
+.hero-routing .packet, :root:not([data-theme="dark"]) .hero-routing .packet { width: 10px; height: 10px; margin-top: -5px; }
+.hero-routing .packet { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--face-edge) 60%, transparent), 0 0 8px color-mix(in oklab, var(--c) 40%, transparent); }
+:root:not([data-theme="dark"]) .hero-routing .packet { box-shadow: inset 0 1px 0 var(--face-edge), 0 1px 2px var(--face-drop); }
+@media (max-width: 599px) { .hero-routing .packet, :root:not([data-theme="dark"]) .hero-routing .packet { width: 8px; height: 8px; margin-top: -4px; } }
