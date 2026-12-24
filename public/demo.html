@@ -3,223 +3,314 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>Brightloop, a slow page on purpose</title>
 <meta name="robots" content="noindex">
 <!--
-  A landing page for a product that doesn't exist, built to be slow. Each
-  section makes one common mistake, and only while it's on screen, so a
-  Cadence report can point at the section and the function behind it.
+  A landing page for a product that doesn't exist, built to look finished and
+  run badly. Each section makes one common mistake, and only while it's on
+  screen, so a Cadence report can point at the section and the function
+  behind it.
 -->
 <style>
+  @font-face { font-family: Inter; src: url("/fonts/Inter-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root { --page: #07080a; --raised: #101216; --ink: #f4f6f8; --ink-2: #9ba4af; --line: rgb(255 255 255 / 0.09); --light: #a9d3ff; --blue: #338ced; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: #17171a; background: #fff; }
-  .note { position: sticky; top: 0; z-index: 10; padding: 10px 16px; text-align: center; font-size: 13px; background: #17171a; color: #fff; }
-  .note a { color: inherit; }
-  section { position: relative; min-height: 100vh; padding: 96px 20px; overflow: hidden; }
-  .wrap { max-width: 1040px; margin: 0 auto; position: relative; }
-  h1 { font-size: clamp(36px, 7vw, 64px); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px; }
-  h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 8px; }
-  p { margin: 0; color: #55555c; max-width: 52ch; }
-  .mistake { display: inline-block; margin-bottom: 16px; padding: 4px 10px; border-radius: 6px; font-size: 13px; background: #fff1e6; color: #a34700; }
-  .btn { display: inline-block; margin-top: 28px; padding: 14px 22px; border-radius: 6px; background: #17171a; color: #fff; font-weight: 600; text-decoration: none; }
+  html { scrollbar-color: #33383f transparent; }
+  body { margin: 0; font: 16px/1.5 Inter, system-ui, sans-serif; letter-spacing: -0.006em; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
+  h1, h2, p { margin: 0; text-wrap: balance; }
+  h1, h2 { font-weight: 500; }
+  h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.06; letter-spacing: -0.03em; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.022em; }
+  a { color: inherit; }
 
-  /* Hero: big blurred gradients, animated. Expensive to draw on every frame. */
-  .hero { display: grid; align-items: center; background: #0d0d12; color: #fff; }
-  #sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero p { color: #b6b6c2; }
-  .hero .mistake { background: #2a1d12; color: #ffb27a; }
-  .blob { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(90px) saturate(180%); opacity: 0.75; mix-blend-mode: screen; }
-  .blob:nth-child(1) { background: #5b5bff; left: -20vmax; top: -30vmax; }
-  .blob:nth-child(2) { background: #ff4fa3; right: -25vmax; top: -10vmax; }
-  .blob:nth-child(3) { background: #24d6b5; left: 10vmax; bottom: -40vmax; }
-  .hero.on .blob { animation: drift 3s ease-in-out infinite alternate; }
-  .hero.on .blob:nth-child(2) { animation-duration: 2.3s; }
-  .hero.on .blob:nth-child(3) { animation-duration: 3.7s; }
-  @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); filter: blur(120px) saturate(220%) hue-rotate(40deg); } }
+  .top { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1088px; height: 64px; margin: 0 auto; padding: 0 24px; font-size: 15px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .top a { color: var(--ink-2); text-decoration: none; transition: color 0.2s; }
+  .top a:hover { color: var(--ink); }
 
-  /* Features: a grid of cards that a scroll handler measures and moves. */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 40px; }
-  .card { position: relative; padding: 14px; border-radius: 6px; background: #f4f4f6; font-size: 13px; color: #55555c; }
+  section { position: relative; display: flex; flex-direction: column; align-items: center; padding: 112px 24px; text-align: center; overflow: hidden; }
+  .wrap { position: relative; width: 100%; max-width: 1040px; }
+  /* What each section does wrong, said quietly under it */
+  .why { max-width: 46ch; margin-inline: auto; font-size: 14px; color: var(--ink-2); }
+  .why b { font-weight: 500; color: var(--light); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--ink); color: #0b0c0e; font: 500 15px/1 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background 0.2s, scale 0.2s; }
+  .btn:hover { background: #fff; }
+  .btn:active { scale: 0.97; }
+  .btn.quiet { background: rgb(255 255 255 / 0.08); color: var(--ink); }
+  .btn.quiet:hover { background: rgb(255 255 255 / 0.13); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-  /* Customers: quotes, plus a tracker that blocks the main thread. */
-  .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 40px; }
-  .quote { padding: 20px; border-radius: 6px; background: #f4f4f6; }
-  .quote strong { display: block; margin-top: 12px; font-size: 14px; }
+  /* Hero: the loop, with the words in its middle */
+  .hero { justify-content: center; height: 100vh; height: 100svh; min-height: 600px; max-height: 960px; padding-block: 0; }
+  #loop { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .wrap { max-width: 400px; margin-top: -28px; }
+  .hero .lede { max-width: 28ch; margin: 16px auto 24px; color: var(--ink-2); }
+  .hero .why { position: absolute; inset: auto 24px 24px; }
 
-  /* Pricing: cards whose width and position are animated by script. */
-  .plans { position: relative; height: 420px; margin-top: 40px; }
-  .plan { position: absolute; top: 0; width: 30%; padding: 24px; border-radius: 6px; background: #f4f4f6; }
-  .plan b { display: block; font-size: 28px; margin: 8px 0; }
-  .bar { position: absolute; left: 0; height: 6px; border-radius: 3px; background: #5b5bff; }
+  /* Features: one wave of bars, each moved by the scroll handler */
+  .wave { display: grid; grid-template-columns: repeat(200, minmax(0, 1fr)); gap: 3px; height: 300px; margin: 48px 0; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  .wave i { position: relative; top: 90px; height: 120px; border-radius: 2px; background: linear-gradient(var(--light), var(--blue) 45%, rgb(51 140 237 / 0.08)); }
 
-  /* Newsletter: keeps a copy of everything, forever. */
-  .signup { display: flex; gap: 8px; margin-top: 28px; max-width: 420px; }
-  .signup input { flex: 1; height: 48px; padding: 0 14px; border: 1px solid #d8d8de; border-radius: 6px; font: inherit; }
-  .signup button { height: 48px; padding: 0 18px; border: 0; border-radius: 6px; background: #17171a; color: #fff; font: inherit; font-weight: 600; }
-  footer { padding: 48px 20px; text-align: center; font-size: 13px; color: #8a8a93; }
+  /* Customers: a quote inside slow rings, stopped dead by the tracker */
+  .customers { justify-content: center; min-height: 640px; }
+  .halo { position: absolute; inset: 0; -webkit-mask: linear-gradient(transparent 4%, #000 34%, #000 66%, transparent 96%); mask: linear-gradient(transparent 4%, #000 34%, #000 66%, transparent 96%); }
+  .rings { position: absolute; top: 50%; left: 50%; width: 900px; height: 900px; margin: -450px; }
+  .rings circle { fill: none; stroke-linecap: round; }
+  blockquote { max-width: 21em; margin: 0 auto; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.35; letter-spacing: -0.018em; text-wrap: balance; }
+  .who { margin: 20px 0 40px; color: var(--ink-2); }
+  .count { font-variant-numeric: tabular-nums; }
+
+  /* Pricing: the shape on each card is lines whose width and left are set by script */
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 48px 0; text-align: left; }
+  .plan { padding: 24px; border-radius: 12px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+  .plan .shape { position: relative; height: 200px; margin-bottom: 24px; }
+  .plan .bar { position: absolute; height: 1.5px; border-radius: 1px; background: #59616b; }
+  .plan.pick .bar { background: var(--light); }
+  .plan .price { margin: 4px 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 500; }
+  .plan .for { color: var(--ink-2); font-size: 15px; }
+  .plan .btn { width: 100%; margin-top: 24px; }
+
+  /* Newsletter: a field that widens as you scroll to it */
+  .news { min-height: 640px; min-height: clamp(560px, 92svh, 860px); padding-bottom: 24px; }
+  .news .wrap { margin-block: auto; }
+  /* The loop again, so large that only its lit top edge shows */
+  .horizon { position: absolute; inset: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent 4%, #000 50%, transparent 96%); mask: linear-gradient(90deg, transparent 4%, #000 50%, transparent 96%); }
+  .horizon::before { content: ""; position: absolute; left: 50%; bottom: -1890px; width: 2000px; height: 2000px; margin-left: -1000px; border-radius: 50%; background: var(--page); box-shadow: 0 -1px 1px var(--light), 0 -4px 18px rgb(51 140 237 / 0.7), 0 -16px 90px rgb(51 140 237 / 0.45), inset 0 14px 50px rgb(51 140 237 / 0.28); }
+  .signup { display: flex; gap: 8px; width: 320px; max-width: 100%; height: 44px; margin: 28px auto 40px; }
+  .signup input { flex: 1; min-width: 0; padding: 0 14px; border: 0; border-radius: 6px; background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; }
+  .signup input::placeholder { color: #808995; }
+  .end { position: relative; font-size: 14px; color: var(--ink-2); }
+
+  @media (max-width: 760px) {
+    section { padding-block: 80px; padding-inline: 20px; }
+    .top { padding: 0 20px; }
+    .hero .wrap { max-width: 270px; }
+    .wave { gap: 1px; height: 240px; margin-block: 32px; }
+    .wave i { top: 60px; }
+    .customers { min-height: 560px; }
+    .plans { grid-template-columns: 1fr; margin-block: 32px; }
+    .plan .shape { height: 120px; }
+  }
 </style>
 </head>
 <body>
-<div class="note">This page is slow on purpose, to show what Cadence finds. <a href="/">Back to Cadence</a></div>
+<div class="top">
+  <span class="brand"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#a9d3ff" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="7"/></svg>Brightloop</span>
+  <a href="/" id="back">Back to Cadence</a>
+</div>
 
 <main>
   <section class="hero" data-cadence="Hero">
-    <div class="blob"></div><div class="blob"></div><div class="blob"></div><canvas id="sparks"></canvas>
+    <canvas id="loop" aria-hidden="true"></canvas>
     <div class="wrap">
-      <span class="mistake">Mistake: a glowing particle canvas, redrawn every frame</span>
-      <h1>Ship faster with Brightloop.</h1>
-      <p>The all-in-one platform for teams who want everything, everywhere, all at once.</p>
-      <a class="btn" href="#pricing">Start free trial</a>
+      <h1>All your work, in one loop</h1>
+      <p class="lede">For teams who want everything, all at once.</p>
+      <a class="btn" href="#pricing">Start free</a>
+    </div>
+    <p class="why"><b>Slow on purpose.</b> Every strand is redrawn, glow and all, on every frame.</p>
+  </section>
+
+  <section id="features" data-cadence="Features">
+    <div class="wrap">
+      <h2>Everything moves together</h2>
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <p class="why"><b>Slow on purpose.</b> Scrolling measures and moves all 200 bars, one at a time.</p>
     </div>
   </section>
 
-  <section data-cadence="Features">
+  <section id="customers" class="customers" data-cadence="Customers">
+    <div class="halo" aria-hidden="true"><svg class="rings" id="rings" viewBox="-450 -450 900 900"></svg></div>
     <div class="wrap">
-      <span class="mistake">Mistake: a scroll handler that measures and moves every card</span>
-      <h2>Everything you could need</h2>
-      <p>Hundreds of features, each with its own little parallax.</p>
-      <div class="grid" id="grid"></div>
-    </div>
-  </section>
-
-  <section data-cadence="Customers">
-    <div class="wrap">
-      <span class="mistake">Mistake: a tracking script that blocks the page and leaves its pixels behind</span>
-      <h2>Loved by teams</h2>
-      <div class="quotes">
-        <div class="quote">"We moved everything to Brightloop in a weekend."<strong>A happy customer</strong></div>
-        <div class="quote">"It does more than we ever asked it to."<strong>Another happy customer</strong></div>
-        <div class="quote">"The dashboard has so many charts."<strong>A third happy customer</strong></div>
-      </div>
+      <blockquote>“We moved everything to Brightloop in a weekend. We're still waiting for it to scroll.”</blockquote>
+      <p class="who">A customer we made up</p>
+      <p class="why"><b>Slow on purpose.</b> A tracking script keeps stopping the page. It has left <span class="count" id="count">0</span> pixels behind so far.</p>
     </div>
   </section>
 
   <section id="pricing" data-cadence="Pricing">
     <div class="wrap">
-      <span class="mistake">Mistake: animating width and position from script</span>
-      <h2>Simple pricing</h2>
+      <h2>Pay for what you loop</h2>
       <div class="plans" id="plans">
-        <div class="plan" style="left:0"><span>Starter</span><b>$9</b><p>For one person.</p></div>
-        <div class="plan" style="left:35%"><span>Team</span><b>$49</b><p>For small teams.</p></div>
-        <div class="plan" style="left:70%"><span>Scale</span><b>$199</b><p>For everyone else.</p></div>
+        <div class="plan"><div class="shape" aria-hidden="true"></div><div>Starter</div><div class="price">$9</div><div class="for">For one person</div><button class="btn quiet" type="button">Choose Starter</button></div>
+        <div class="plan pick"><div class="shape" aria-hidden="true"></div><div>Team</div><div class="price">$49</div><div class="for">For small teams</div><button class="btn" type="button">Choose Team</button></div>
+        <div class="plan"><div class="shape" aria-hidden="true"></div><div>Scale</div><div class="price">$199</div><div class="for">For everyone else</div><button class="btn quiet" type="button">Choose Scale</button></div>
       </div>
+      <p class="why"><b>Slow on purpose.</b> Scripts animate the width and position of every line, so the page is laid out again on each frame.</p>
     </div>
   </section>
 
-  <section data-cadence="Newsletter">
+  <section id="news" class="news" data-cadence="Newsletter">
+    <div class="horizon" aria-hidden="true"></div>
     <div class="wrap">
-      <span class="mistake">Mistake: a signup bar that resizes the page on every scroll</span>
-      <h2>Get product updates</h2>
-      <p>One email a week, about everything.</p>
-      <form class="signup" onsubmit="return false"><input type="email" placeholder="you@company.com" aria-label="Email"><button>Subscribe</button></form>
+      <h2>Stay in the loop</h2>
+      <form class="signup" id="signup" onsubmit="return false"><input type="email" placeholder="you@company.com" aria-label="Email"><button class="btn">Subscribe</button></form>
+      <p class="why"><b>Slow on purpose.</b> The field widens as you scroll, and the whole page is measured again each time.</p>
     </div>
+    <p class="end">Brightloop isn't real. This page exists to be measured.</p>
   </section>
 </main>
-<footer>Brightloop isn't real. This page exists to be measured.</footer>
 
 <script>
-  const on = new Map();
-  const watch = (el, cb) => new IntersectionObserver(([e]) => { on.set(el, e.isIntersecting); cb && cb(e.isIntersecting); }).observe(el);
-  const visible = (el) => on.get(el) === true;
+  // Inside someone else's page the way back would only change the frame
+  if (self !== top) document.getElementById("back").remove();
+
+  const $ = (id) => document.getElementById(id);
+  const seen = new Set();
+  const watch = (el) => new IntersectionObserver(([e]) => (e.isIntersecting ? seen.add(el) : seen.delete(el)), { root: document }).observe(el);
+  const visible = (el) => seen.has(el);
+  // In the middle of the screen. Until then each effect does its work the
+  // quick way, so its cost lands on its own section and not the one before.
+  const reading = (el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return top < innerHeight * 0.44 && bottom > innerHeight * 0.56;
+  };
   const busy = (ms) => { const end = performance.now() + ms; while (performance.now() < end) {} };
+  // With reduced motion the pictures hold still, but the work is still done
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const clock = (t) => (still.matches ? 4000 : t) / 1000;
 
-  // Hero: the gradients drift, and a full-size canvas redraws 300 glowing
-  // sparks every frame. Shadow blur on a canvas is slow to draw.
+  // Hero: the loop is strands of light, all worked out and drawn again on
+  // every frame, on a canvas that is also resized every frame. Shadow blur
+  // on a canvas is slow to draw.
   const hero = document.querySelector(".hero");
-  watch(hero, (v) => hero.classList.toggle("on", v));
-  const sparks = document.getElementById("sparks");
-  const sx = sparks.getContext("2d");
-  const dots = Array.from({ length: 300 }, (_, i) => ({ a: i * 2.4, r: 0.15 + (i % 50) / 60, s: 0.4 + (i % 7) / 10 }));
-  function drawSparks(t) {
-    requestAnimationFrame(drawSparks);
+  watch(hero);
+  const loop = $("loop");
+  const lx = loop.getContext("2d");
+  const STRANDS = 96;
+  const POINTS = 1440;
+  function drawLoop(now) {
+    requestAnimationFrame(drawLoop);
     if (!visible(hero)) return;
-    const w = (sparks.width = sparks.clientWidth * devicePixelRatio);
-    const h = (sparks.height = sparks.clientHeight * devicePixelRatio);
-    sx.shadowBlur = 40;
-    for (const d of dots) {
-      const a = d.a + (t / 1000) * d.s;
-      sx.shadowColor = sx.fillStyle = `hsl(${(a * 40) % 360} 90% 70%)`;
-      sx.beginPath();
-      sx.arc(w / 2 + Math.cos(a) * d.r * w * 0.5, h / 2 + Math.sin(a * 1.3) * d.r * h * 0.5, 3 * devicePixelRatio, 0, 7);
-      sx.fill();
+    const t = clock(now);
+    const scale = devicePixelRatio;
+    const w = loop.clientWidth, h = loop.clientHeight;
+    loop.width = w * scale;
+    loop.height = h * scale;
+    lx.scale(scale, scale);
+    lx.translate(w / 2, h / 2 - 28);
+    lx.globalCompositeOperation = "lighter";
+    const rx = Math.min(w * 0.43, h * 0.37);
+    const ry = Math.min(h * 0.37, rx * 1.3);
+    for (let k = 0; k < STRANDS; k++) {
+      const f = k / (STRANDS - 1);
+      const lit = Math.pow(1 - Math.abs(f - 0.5) * 2, 2);
+      lx.strokeStyle = `hsl(${212 - lit * 4} ${88 + lit * 12}% ${52 + lit * 30}% / ${0.08 + lit * 0.23})`;
+      lx.shadowColor = "hsl(212 90% 60% / 0.5)";
+      lx.shadowBlur = 22;
+      lx.lineWidth = 0.8;
+      lx.beginPath();
+      for (let i = 0; i <= POINTS; i++) {
+        const a = (i / POINTS) * Math.PI * 2;
+        // The strands part and close again as they go round
+        const spread = 0.5 + 0.5 * Math.sin(a * 2 + t * 0.35);
+        const r = 1 + (f - 0.5) * (0.05 + spread * 0.2) + 0.022 * Math.sin(a * 3 - t * 0.5 + f * 4) + 0.012 * Math.sin(a * 5 + t * 0.7 + f * 7);
+        lx.lineTo(Math.cos(a) * r * rx, Math.sin(a) * r * ry);
+      }
+      lx.stroke();
     }
   }
-  requestAnimationFrame(drawSparks);
+  requestAnimationFrame(drawLoop);
 
-  // Features: on every scroll, read each card's position, then write a new
-  // one, one card at a time. Every write invalidates layout and every read
-  // forces it again, so the browser lays the page out once per card.
-  const grid = document.getElementById("grid");
-  const names = ["Sync", "Insights", "Alerts", "Roles", "Exports", "Webhooks", "Audit log", "Themes", "Search", "Billing"];
-  for (let i = 0; i < 200; i++) {
-    const c = document.createElement("div");
-    c.className = "card";
-    c.textContent = names[i % names.length] + " " + (Math.floor(i / names.length) + 1);
-    grid.appendChild(c);
-  }
-  const cards = Array.from(grid.children);
+  // Features: on every scroll, read each bar's position, then write a new
+  // one, one bar at a time. Every write invalidates layout and every read
+  // forces it again, so the browser lays the page out once per bar.
+  const features = $("features");
+  watch(features);
+  const wave = $("wave");
+  for (let i = 0; i < 200; i++) wave.appendChild(document.createElement("i"));
+  const bars = Array.from(wave.children);
+  const reach = () => (wave.clientHeight - 120) / 2;
   function updateParallax() {
-    if (!visible(grid.parentElement.parentElement)) return;
-    for (const c of cards) {
-      const top = c.getBoundingClientRect().top;
-      c.style.top = Math.round(Math.sin(top / 90) * 6) + "px";
-    }
+    if (!visible(features)) return;
+    const slow = reading(features);
+    const start = wave.getBoundingClientRect().top;
+    const room = reach();
+    bars.forEach((b, i) => {
+      const from = slow ? wave.getBoundingClientRect().top : start;
+      b.style.height = 104 + 16 * Math.sin(i / 11 + from / 180) + "px";
+      if (slow) b.offsetHeight;
+      b.style.top = room * (1 + 0.62 * Math.sin(i / 17 + from / 150) + 0.38 * Math.sin(i / 7 - from / 210)) + "px";
+    });
   }
-  watch(grid.parentElement.parentElement);
+  updateParallax();
   addEventListener("scroll", updateParallax, { passive: true });
 
-  // Customers: a tracker that sends "everything" every half second, the
-  // slow way.
-  const customers = document.querySelectorAll("section")[2];
+  // Customers: rings that turn smoothly, until a tracker that sends
+  // "everything" every 400 ms stops the page to do it.
+  const customers = $("customers");
   watch(customers);
+  const rings = $("rings");
+  const arcs = Array.from({ length: 9 }, (_, i) => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    const r = 304 + i * 16;
+    c.setAttribute("r", r);
+    c.setAttribute("stroke", i % 3 === 1 ? "#a9d3ff" : "#338ced");
+    c.setAttribute("stroke-opacity", 0.85 - i * 0.07);
+    c.setAttribute("stroke-dasharray", `${r * (1.1 + (i % 4) * 0.5)} ${r * 9}`);
+    rings.appendChild(c);
+    return c;
+  });
+  function turnRings(now) {
+    requestAnimationFrame(turnRings);
+    if (!visible(customers)) return;
+    arcs.forEach((c, i) => c.setAttribute("transform", `rotate(${i * 47 + clock(now) * (14 + i * 2) * (i % 2 ? -1 : 1)})`));
+  }
+  requestAnimationFrame(turnRings);
   const pixels = document.createElement("div");
   pixels.hidden = true;
   document.body.appendChild(pixels);
   function trackEverything() {
     // Every tick leaves 120 tracking pixels on the page, and none are removed.
     for (let i = 0; i < 120; i++) pixels.appendChild(document.createElement("img"));
-    if (!visible(customers)) return;
+    if (!reading(customers)) return;
+    $("count").textContent = pixels.childElementCount.toLocaleString("en-US");
     busy(150);
   }
   setInterval(trackEverything, 400);
 
   // Pricing: width and left animated from script on every frame, which
-  // means layout on every frame, plus a little extra work per bar.
-  const pricing = document.getElementById("pricing");
-  const plans = document.getElementById("plans");
+  // means layout on every frame, plus a little extra work.
+  const pricing = $("pricing");
   watch(pricing);
-  const bars = [];
-  for (let i = 0; i < 120; i++) {
-    const b = document.createElement("div");
-    b.className = "bar";
-    b.style.top = 300 + (i % 12) * 9 + "px";
-    plans.appendChild(b);
-    bars.push(b);
-  }
-  function animateBars(t) {
+  const lines = [];
+  document.querySelectorAll(".shape").forEach((shape, s) => {
+    for (let i = 0; i < 40; i++) {
+      const b = document.createElement("div");
+      b.className = "bar";
+      b.style.top = (i / 39) * 99 + "%";
+      shape.appendChild(b);
+      lines.push({ b, i, s });
+    }
+  });
+  function animateBars(now) {
     requestAnimationFrame(animateBars);
     if (!visible(pricing)) return;
-    bars.forEach((b, i) => {
-      b.style.width = 30 + 60 * (0.5 + 0.5 * Math.sin(t / 400 + i / 7)) + "%";
-      b.style.left = b.offsetWidth % 40 + "px";
-    });
-    busy(14);
+    const t = clock(now);
+    const slow = reading(pricing);
+    for (const { b, i, s } of lines) {
+      const width = 52 + 30 * Math.sin(i / (9 - s * 2) + t * 0.9 + s * 2) + 14 * Math.sin(i / 4 - t * 0.6 + s);
+      b.style.width = width + "%";
+      b.style.left = (100 - width) / 2 + "%";
+      if (slow) b.offsetWidth;
+    }
+    if (slow) busy(14);
   }
   requestAnimationFrame(animateBars);
 
-  // Newsletter: the signup form grows and shrinks with the scroll position,
-  // and every size change makes the browser lay out the whole page again.
-  // Reading each field's height right after makes it happen on the spot.
-  const newsletter = document.querySelectorAll("section")[4];
-  const signup = newsletter.querySelector(".signup");
-  watch(newsletter);
+  // Newsletter: the field's width follows the scroll. It gets there in 160
+  // small steps, and each one lays out the page and measures all of it.
+  const news = $("news");
+  const signup = $("signup");
+  watch(news);
   function resizeSignup() {
-    if (!visible(newsletter)) return;
-    for (let i = 0; i < 40; i++) {
-      signup.style.paddingTop = 8 + ((scrollY + i) % 24) + "px";
-      document.body.style.paddingBottom = (i % 5) + "px";
+    if (!visible(news)) return;
+    const near = Math.min(1, Math.max(0, (innerHeight - signup.getBoundingClientRect().top) / (innerHeight * 0.5)));
+    for (let i = reading(news) ? 1 : 160; i <= 160; i++) {
+      signup.style.width = 320 + 120 * near * (i / 160) + "px";
+      document.body.style.paddingBottom = (i % 2) + "px";
       signup.offsetHeight;
-      cards.forEach((c) => c.offsetWidth);
+      bars.forEach((b) => b.offsetWidth);
     }
   }
   addEventListener("scroll", resizeSignup, { passive: true });
