@@ -74,7 +74,8 @@ export class Sections {
           for (const fn of this.onChange) fn();
         }
       },
-      { rootMargin: "-49% 0px -49% 0px", threshold: 0 },
+      // Named, because inside another site's frame the default root ignores the margin.
+      { root: document, rootMargin: "-49% 0px -49% 0px", threshold: 0 },
     );
     for (const el of els) this.io.observe(el);
     for (const fn of this.onChange) fn();
